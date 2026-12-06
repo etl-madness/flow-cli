@@ -1,0 +1,12 @@
+*.sh text eol=lf
+*.spec text eol=lf
+*.tmpl text eol=lf
+DESCR text eol=lf
+*.wxs text eol=lf
+PKGBUILD* text eol=lf
+*.yaml text eol=lf
+*.1 text eol=lf
+*.5 text eol=lf
+*.texi text eol=lf
+*.info binary
+info/dir binary
