@@ -2,7 +2,7 @@ ETL Madness Flow is a zero-dependency XML-driven ETL and data workflow
 orchestration suite installed isolated under /opt/flow-cli so its binaries
 never overwrite or conflict with base or /usr/local packages:
 
-  - /opt/flow-cli/bin/flow: Core pipeline execution engine, preflight/AST
+  - /opt/flow-cli/bin/flow-cli: Core pipeline execution engine, preflight/AST
     validator, XSLT/Mermaid diagram generator,
     and repository manager.
   - /opt/flow-cli/bin/crypto_tool: Standalone AES-256-GCM encryption and

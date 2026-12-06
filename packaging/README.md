@@ -49,7 +49,7 @@ Debian/Ubuntu:
 
 ```sh
 sudo apt install ./packaging/dist/flow-cli_<version>-1_amd64.deb
-/opt/flow-cli/bin/flow -help
+/opt/flow-cli/bin/flow-cli -help
 sudo apt purge flow-cli
 ```
 
@@ -57,7 +57,7 @@ RHEL/Fedora/openSUSE:
 
 ```sh
 sudo dnf install ./packaging/dist/flow-cli-<version>-1.x86_64.rpm
-/opt/flow-cli/bin/flow -help
+/opt/flow-cli/bin/flow-cli -help
 sudo dnf remove flow-cli
 ```
 
@@ -65,7 +65,7 @@ Arch:
 
 ```sh
 sudo pacman -U ./packaging/dist/flow-cli-<version>-1-x86_64.pkg.tar.zst
-/opt/flow-cli/bin/flow -help
+/opt/flow-cli/bin/flow-cli -help
 sudo pacman -Rns flow-cli
 ```
 
@@ -79,7 +79,7 @@ Activate the environment in the current shell:
 
 ```sh
 sudo installer -pkg ./packaging/dist/flow-cli-<version>-darwin-universal.pkg -target /
-/opt/flow-cli/bin/flow -help
+/opt/flow-cli/bin/flow-cli -help
 ```
 
 macOS package metadata uses identifier `com.etlmadness.flow-cli`. Path drop-ins are installed under `/private/etc/paths.d/flow-cli` and `/private/etc/manpaths.d/flow-cli`.
@@ -89,7 +89,7 @@ macOS package metadata uses identifier `com.etlmadness.flow-cli`. Path drop-ins 
 ```sh
 sudo pkg add ./packaging/dist/flow-cli-<version>-freebsd-amd64.pkg
 . /usr/local/etc/profile.d/flow-cli.sh
-/opt/flow-cli/bin/flow -help
+/opt/flow-cli/bin/flow-cli -help
 sudo pkg delete flow-cli
 ```
 
@@ -98,7 +98,7 @@ sudo pkg delete flow-cli
 ```sh
 doas pkg_add -D unsigned ./packaging/dist/openbsd-amd64/flow-cli-<version>.tgz
 . /etc/profile.d/flow-cli.sh
-/opt/flow-cli/bin/flow -help
+/opt/flow-cli/bin/flow-cli -help
 doas pkg_delete flow-cli
 ```
 

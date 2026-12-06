@@ -4,7 +4,7 @@
     and generates validated WinGet 1.6.0 multi-file YAML manifests for ETLMadness.FlowCLI.
 
 .DESCRIPTION
-    Compiles flow.exe, crypto_tool.exe, and db_importer.exe (with no Windows service),
+    Compiles flow-cli.exe, crypto_tool.exe, and db_importer.exe (with no Windows service),
     bundles XSD schemas and CLI/XML documentation, builds:
       1. flow-cli-<version>-windows-<arch>.zip (WinGet NestedInstallerType: portable)
       2. flow-cli-<version>-windows-<arch>.msi (WiX v4/v5/v6 'wix', WiX v3 'candle/light', or 'wixl')
@@ -139,7 +139,7 @@ function Stage-WindowsPayload {
 
     New-Item -ItemType Directory -Path $binDir, $docsDir, $xsdDir, $man1Dir, $man5Dir -Force | Out-Null
 
-    Write-Host "[INFO] Compiling flow.exe, crypto_tool.exe, and db_importer.exe for windows/$GoArch..."
+    Write-Host "[INFO] Compiling flow-cli.exe, crypto_tool.exe, and db_importer.exe for windows/$GoArch..."
     Push-Location $RepoRoot
     try {
         $env:CGO_ENABLED = "0"
@@ -150,8 +150,8 @@ function Stage-WindowsPayload {
         if (-not [string]::IsNullOrWhiteSpace($env:FLOW_EXTRA_LDFLAGS)) {
             $ldflags = "$ldflags $($env:FLOW_EXTRA_LDFLAGS)"
         }
-        go build -trimpath -ldflags="$ldflags" -o (Join-Path $binDir "flow.exe") .
-        if ($LASTEXITCODE -ne 0) { throw "go build failed for flow.exe (windows/$GoArch)" }
+        go build -trimpath -ldflags="$ldflags" -o (Join-Path $binDir "flow-cli.exe") .
+        if ($LASTEXITCODE -ne 0) { throw "go build failed for flow-cli.exe (windows/$GoArch)" }
 
         go build -trimpath -ldflags="$ldflags" -o (Join-Path $binDir "crypto_tool.exe") ./crypto_tool
         if ($LASTEXITCODE -ne 0) { throw "go build failed for crypto_tool.exe (windows/$GoArch)" }
@@ -165,7 +165,7 @@ function Stage-WindowsPayload {
         Pop-Location
     }
 
-    Invoke-AuthenticodeSign (Join-Path $binDir "flow.exe")
+    Invoke-AuthenticodeSign (Join-Path $binDir "flow-cli.exe")
     Invoke-AuthenticodeSign (Join-Path $binDir "crypto_tool.exe")
     Invoke-AuthenticodeSign (Join-Path $binDir "db_importer.exe")
 
@@ -173,7 +173,7 @@ function Stage-WindowsPayload {
     Copy-Item -Force (Resolve-GuideFile "SUMMARY_OF_AVAILABLE_OPTIONS.md") (Join-Path $docsDir "SUMMARY_OF_AVAILABLE_OPTIONS.md")
     Copy-Item -Force (Join-Path $RepoRoot "xsd\pipeline.xsd") (Join-Path $xsdDir "pipeline.xsd")
     Copy-Item -Force (Join-Path $RepoRoot "xsd\options.xsd") (Join-Path $xsdDir "options.xsd")
-    Copy-Item -Force (Join-Path $PackagingDir "man\man1\flow.1") (Join-Path $man1Dir "flow.1")
+    Copy-Item -Force (Join-Path $PackagingDir "man\man1\flow-cli.1") (Join-Path $man1Dir "flow-cli.1")
     Copy-Item -Force (Join-Path $PackagingDir "man\man1\crypto_tool.1") (Join-Path $man1Dir "crypto_tool.1")
     Copy-Item -Force (Join-Path $PackagingDir "man\man1\db_importer.1") (Join-Path $man1Dir "db_importer.1")
     Copy-Item -Force (Join-Path $PackagingDir "man\man5\flow-pipeline.5") (Join-Path $man5Dir "flow-pipeline.5")
@@ -299,8 +299,8 @@ foreach ($goArch in $archList) {
     InstallerType: zip
     NestedInstallerType: portable
     NestedInstallerFiles:
-      - RelativeFilePath: bin\flow.exe
-        PortableCommandAlias: flow
+      - RelativeFilePath: bin\flow-cli.exe
+        PortableCommandAlias: flow-cli
       - RelativeFilePath: bin\crypto_tool.exe
         PortableCommandAlias: crypto_tool
       - RelativeFilePath: bin\db_importer.exe

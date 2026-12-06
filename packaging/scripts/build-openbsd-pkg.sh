@@ -67,7 +67,7 @@ compile_flow_binaries "openbsd" "$GOARCH_TARGET" "${STAGE_DIR}/opt/flow-cli/bin"
 stage_compressed_docs "$DOC_TMP"
 
 # OpenBSD @man expects uncompressed roff man pages and manages mandoc.db automatically.
-cp "${PACKAGING_DIR}/man/man1/flow.1" "${STAGE_DIR}/opt/flow-cli/share/man/man1/flow.1"
+cp "${PACKAGING_DIR}/man/man1/flow-cli.1" "${STAGE_DIR}/opt/flow-cli/share/man/man1/flow-cli.1"
 cp "${PACKAGING_DIR}/man/man1/crypto_tool.1" "${STAGE_DIR}/opt/flow-cli/share/man/man1/crypto_tool.1"
 cp "${PACKAGING_DIR}/man/man1/db_importer.1" "${STAGE_DIR}/opt/flow-cli/share/man/man1/db_importer.1"
 cp "${PACKAGING_DIR}/man/man5/flow-pipeline.5" "${STAGE_DIR}/opt/flow-cli/share/man/man5/flow-pipeline.5"

@@ -38,7 +38,7 @@
 
     <DirectoryRef Id="BinFolder">
       <Component Id="CmpFlowExe" Guid="*">
-        <File Id="FilFlowExe" Source="$(var.StageDir)/bin/flow.exe" KeyPath="yes" />
+        <File Id="FilFlowExe" Source="$(var.StageDir)/bin/flow-cli.exe" KeyPath="yes" />
         <Environment Id="EnvFlowPath"
                      Name="PATH"
                      Value="[BinFolder]"
@@ -81,7 +81,7 @@
 
     <DirectoryRef Id="Man1Folder">
       <Component Id="CmpManFlow1" Guid="*">
-        <File Id="FilManFlow1" Source="$(var.StageDir)/share/man/man1/flow.1" KeyPath="yes" />
+        <File Id="FilManFlow1" Source="$(var.StageDir)/share/man/man1/flow-cli.1" KeyPath="yes" />
       </Component>
       <Component Id="CmpManCrypto1" Guid="*">
         <File Id="FilManCrypto1" Source="$(var.StageDir)/share/man/man1/crypto_tool.1" KeyPath="yes" />

@@ -68,7 +68,7 @@ function Compress-GzipFile {
 
 function Stage-Docs {
     param([string]$DocDir)
-    Compress-GzipFile (Join-Path $PackagingDir "man\man1\flow.1") (Join-Path $DocDir "man1\flow.1.gz")
+    Compress-GzipFile (Join-Path $PackagingDir "man\man1\flow-cli.1") (Join-Path $DocDir "man1\flow-cli.1.gz")
     Compress-GzipFile (Join-Path $PackagingDir "man\man1\crypto_tool.1") (Join-Path $DocDir "man1\crypto_tool.1.gz")
     Compress-GzipFile (Join-Path $PackagingDir "man\man1\db_importer.1") (Join-Path $DocDir "man1\db_importer.1.gz")
     Compress-GzipFile (Join-Path $PackagingDir "man\man5\flow-pipeline.5") (Join-Path $DocDir "man5\flow-pipeline.5.gz")
@@ -79,7 +79,7 @@ function Stage-Docs {
 function Build-GoBinaries {
     param([string]$GoOS, [string]$GoArch, [string]$OutDir)
     New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
-    Write-Host "[INFO] Cross-compiling flow, crypto_tool, db_importer for $GoOS/$GoArch..."
+    Write-Host "[INFO] Cross-compiling flow-cli, crypto_tool, db_importer for $GoOS/$GoArch..."
 
     Push-Location $RepoRoot
     try {
@@ -91,8 +91,8 @@ function Build-GoBinaries {
         if (-not [string]::IsNullOrWhiteSpace($env:FLOW_EXTRA_LDFLAGS)) {
             $ldflags = "$ldflags $($env:FLOW_EXTRA_LDFLAGS)"
         }
-        go build -trimpath -ldflags="$ldflags" -o (Join-Path $OutDir "flow") .
-        if ($LASTEXITCODE -ne 0) { throw "go build failed for flow ($GoOS/$GoArch)" }
+        go build -trimpath -ldflags="$ldflags" -o (Join-Path $OutDir "flow-cli") .
+        if ($LASTEXITCODE -ne 0) { throw "go build failed for flow-cli ($GoOS/$GoArch)" }
 
         go build -trimpath -ldflags="$ldflags" -o (Join-Path $OutDir "crypto_tool") ./crypto_tool
         if ($LASTEXITCODE -ne 0) { throw "go build failed for crypto_tool ($GoOS/$GoArch)" }

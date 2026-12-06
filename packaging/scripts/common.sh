@@ -62,12 +62,12 @@ compile_flow_binaries() {
     out_bin_dir="$3"
 
     mkdir -p "$out_bin_dir"
-    log_info "Compiling flow, crypto_tool, and db_importer for ${target_os}/${target_arch}..."
+    log_info "Compiling flow-cli, crypto_tool, and db_importer for ${target_os}/${target_arch}..."
 
     (
         cd "$REPO_ROOT"
         CGO_ENABLED=0 GOOS="$target_os" GOARCH="$target_arch" \
-            go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS:-}" -o "${out_bin_dir}/flow" .
+            go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS:-}" -o "${out_bin_dir}/flow-cli" .
         CGO_ENABLED=0 GOOS="$target_os" GOARCH="$target_arch" \
             go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS:-}" -o "${out_bin_dir}/crypto_tool" ./crypto_tool
         CGO_ENABLED=0 GOOS="$target_os" GOARCH="$target_arch" \
@@ -75,7 +75,7 @@ compile_flow_binaries() {
     )
 
     chmod 0755 \
-        "${out_bin_dir}/flow" \
+        "${out_bin_dir}/flow-cli" \
         "${out_bin_dir}/crypto_tool" \
         "${out_bin_dir}/db_importer"
 }
@@ -87,7 +87,7 @@ stage_compressed_docs() {
 
     mkdir -p "${out_doc_dir}/man1" "${out_doc_dir}/man5" "${out_doc_dir}/info"
 
-    gzip -9nc "${PACKAGING_DIR}/man/man1/flow.1" > "${out_doc_dir}/man1/flow.1.gz"
+    gzip -9nc "${PACKAGING_DIR}/man/man1/flow-cli.1" > "${out_doc_dir}/man1/flow-cli.1.gz"
     gzip -9nc "${PACKAGING_DIR}/man/man1/crypto_tool.1" > "${out_doc_dir}/man1/crypto_tool.1.gz"
     gzip -9nc "${PACKAGING_DIR}/man/man1/db_importer.1" > "${out_doc_dir}/man1/db_importer.1.gz"
     gzip -9nc "${PACKAGING_DIR}/man/man5/flow-pipeline.5" > "${out_doc_dir}/man5/flow-pipeline.5.gz"
@@ -95,7 +95,7 @@ stage_compressed_docs() {
     cp "${PACKAGING_DIR}/info/dir" "${out_doc_dir}/info/dir"
 
     chmod 0644 \
-        "${out_doc_dir}/man1/flow.1.gz" \
+        "${out_doc_dir}/man1/flow-cli.1.gz" \
         "${out_doc_dir}/man1/crypto_tool.1.gz" \
         "${out_doc_dir}/man1/db_importer.1.gz" \
         "${out_doc_dir}/man5/flow-pipeline.5.gz" \

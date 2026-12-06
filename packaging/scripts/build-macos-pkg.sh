@@ -65,7 +65,7 @@ mkdir -p \
 if [ "$GOARCH_TARGET" = "universal" ]; then
     compile_flow_binaries "darwin" "amd64" "${WORK_DIR}/bin-amd64"
     compile_flow_binaries "darwin" "arm64" "${WORK_DIR}/bin-arm64"
-    for bin_name in flow crypto_tool db_importer; do
+    for bin_name in flow-cli crypto_tool db_importer; do
         lipo -create \
             "${WORK_DIR}/bin-amd64/${bin_name}" \
             "${WORK_DIR}/bin-arm64/${bin_name}" \

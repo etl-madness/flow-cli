@@ -83,10 +83,10 @@ sed \
     "${PACKAGING_DIR}/freebsd/+MANIFEST.tmpl" > "$MANIFEST_FILE"
 
 cat > "$PLIST_FILE" <<'EOF'
-/opt/flow-cli/bin/flow
+/opt/flow-cli/bin/flow-cli
 /opt/flow-cli/bin/crypto_tool
 /opt/flow-cli/bin/db_importer
-/opt/flow-cli/share/man/man1/flow.1.gz
+/opt/flow-cli/share/man/man1/flow-cli.1.gz
 /opt/flow-cli/share/man/man1/crypto_tool.1.gz
 /opt/flow-cli/share/man/man1/db_importer.1.gz
 /opt/flow-cli/share/man/man5/flow-pipeline.5.gz

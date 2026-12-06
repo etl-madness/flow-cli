@@ -35,7 +35,7 @@
 
     <ComponentGroup Id="FlowProductComponents">
       <Component Id="CmpFlowExe" Directory="BinFolder" Guid="*">
-        <File Id="FilFlowExe" Source="$(StageDir)/bin/flow.exe" KeyPath="yes" />
+        <File Id="FilFlowExe" Source="$(StageDir)/bin/flow-cli.exe" KeyPath="yes" />
         <!-- Part="last" appends to the end of machine PATH so existing binaries are never shadowed -->
         <Environment Id="EnvFlowPath"
                      Name="PATH"
@@ -67,7 +67,7 @@
         <File Id="FilXsdOptions" Source="$(StageDir)/share/xsd/options.xsd" KeyPath="yes" />
       </Component>
       <Component Id="CmpManFlow1" Directory="Man1Folder" Guid="*">
-        <File Id="FilManFlow1" Source="$(StageDir)/share/man/man1/flow.1" KeyPath="yes" />
+        <File Id="FilManFlow1" Source="$(StageDir)/share/man/man1/flow-cli.1" KeyPath="yes" />
       </Component>
       <Component Id="CmpManCrypto1" Directory="Man1Folder" Guid="*">
         <File Id="FilManCrypto1" Source="$(StageDir)/share/man/man1/crypto_tool.1" KeyPath="yes" />

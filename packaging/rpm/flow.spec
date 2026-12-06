@@ -12,7 +12,7 @@ Source0:        flow-cli-%{_flow_version}-staged.tar.gz
 %description
 ETL Madness Flow CLI is an XML-driven ETL and data workflow engine installed
 under /opt/flow-cli so its utilities never conflict with existing system packages:
-- /opt/flow-cli/bin/flow: Core pipeline execution engine, validator,
+- /opt/flow-cli/bin/flow-cli: Core pipeline execution engine, validator,
   XSLT/Mermaid diagram generator, and repository manager.
 - /opt/flow-cli/bin/crypto_tool: Standalone AES-256-GCM encryption/decryption,
   digital signing (OpenSSL, OpenPGP, PKCS#7/CMS), verification, and keygen tool.
@@ -27,12 +27,12 @@ under /opt/flow-cli so its utilities never conflict with existing system package
 %install
 rm -rf %{buildroot}
 install -d -m 0755 %{buildroot}/opt/flow-cli/bin
-install -m 0755 bin/flow %{buildroot}/opt/flow-cli/bin/flow
+install -m 0755 bin/flow-cli %{buildroot}/opt/flow-cli/bin/flow-cli
 install -m 0755 bin/crypto_tool %{buildroot}/opt/flow-cli/bin/crypto_tool
 install -m 0755 bin/db_importer %{buildroot}/opt/flow-cli/bin/db_importer
 
 install -d -m 0755 %{buildroot}/opt/flow-cli/share/man/man1
-install -m 0644 doc/man1/flow.1.gz %{buildroot}/opt/flow-cli/share/man/man1/flow.1.gz
+install -m 0644 doc/man1/flow-cli.1.gz %{buildroot}/opt/flow-cli/share/man/man1/flow-cli.1.gz
 install -m 0644 doc/man1/crypto_tool.1.gz %{buildroot}/opt/flow-cli/share/man/man1/crypto_tool.1.gz
 install -m 0644 doc/man1/db_importer.1.gz %{buildroot}/opt/flow-cli/share/man/man1/db_importer.1.gz
 
@@ -57,14 +57,14 @@ install -m 0644 profile.d/flow-cli.sh %{buildroot}/etc/profile.d/flow-cli.sh
 %license /opt/flow-cli/share/licenses/LICENSE
 %dir /opt/flow-cli
 %dir /opt/flow-cli/bin
-/opt/flow-cli/bin/flow
+/opt/flow-cli/bin/flow-cli
 /opt/flow-cli/bin/crypto_tool
 /opt/flow-cli/bin/db_importer
 %dir /opt/flow-cli/share
 %dir /opt/flow-cli/share/man
 %dir /opt/flow-cli/share/man/man1
 %dir /opt/flow-cli/share/man/man5
-/opt/flow-cli/share/man/man1/flow.1*
+/opt/flow-cli/share/man/man1/flow-cli.1*
 /opt/flow-cli/share/man/man1/crypto_tool.1*
 /opt/flow-cli/share/man/man1/db_importer.1*
 /opt/flow-cli/share/man/man5/flow-pipeline.5*

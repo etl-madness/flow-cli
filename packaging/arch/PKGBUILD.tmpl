@@ -13,12 +13,12 @@ sha256sums=('SKIP')
 
 package() {
     install -dm0755 "${pkgdir}/opt/flow-cli/bin"
-    install -m0755 "${srcdir}/bin/flow" "${pkgdir}/opt/flow-cli/bin/flow"
+    install -m0755 "${srcdir}/bin/flow-cli" "${pkgdir}/opt/flow-cli/bin/flow-cli"
     install -m0755 "${srcdir}/bin/crypto_tool" "${pkgdir}/opt/flow-cli/bin/crypto_tool"
     install -m0755 "${srcdir}/bin/db_importer" "${pkgdir}/opt/flow-cli/bin/db_importer"
 
     install -dm0755 "${pkgdir}/opt/flow-cli/share/man/man1"
-    install -m0644 "${srcdir}/doc/man1/flow.1.gz" "${pkgdir}/opt/flow-cli/share/man/man1/flow.1.gz"
+    install -m0644 "${srcdir}/doc/man1/flow-cli.1.gz" "${pkgdir}/opt/flow-cli/share/man/man1/flow-cli.1.gz"
     install -m0644 "${srcdir}/doc/man1/crypto_tool.1.gz" "${pkgdir}/opt/flow-cli/share/man/man1/crypto_tool.1.gz"
     install -m0644 "${srcdir}/doc/man1/db_importer.1.gz" "${pkgdir}/opt/flow-cli/share/man/man1/db_importer.1.gz"
 

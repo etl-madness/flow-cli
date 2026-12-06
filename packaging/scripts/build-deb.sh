@@ -76,7 +76,7 @@ Maintainer: ${MAINTAINER}
 Homepage: ${HOMEPAGE}
 Description: ETL Madness Flow CLI, crypto_tool, and db_importer (/opt/flow-cli)
  XML-driven ETL and data workflow command-line suite installed under /opt/flow-cli:
-  - /opt/flow-cli/bin/flow: Core pipeline execution engine, validator,
+  - /opt/flow-cli/bin/flow-cli: Core pipeline execution engine, validator,
     XSLT/Mermaid diagram generator, and repository manager.
   - /opt/flow-cli/bin/crypto_tool: AES-256-GCM encryption/decryption, digital
     signing (OpenSSL, OpenPGP, PKCS#7/CMS), verification, and keygen tool.

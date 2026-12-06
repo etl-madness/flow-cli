@@ -88,11 +88,11 @@ mkdir -p \
     "${STAGE_DIR}/share/man/man5" \
     "$DIST_DIR"
 
-log_info "Cross-compiling flow.exe, crypto_tool.exe, and db_importer.exe for windows/${GOARCH_TARGET}..."
+log_info "Cross-compiling flow-cli.exe, crypto_tool.exe, and db_importer.exe for windows/${GOARCH_TARGET}..."
 (
     cd "$REPO_ROOT"
     CGO_ENABLED=0 GOOS="windows" GOARCH="$GOARCH_TARGET" \
-        go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS:-}" -o "${STAGE_DIR}/bin/flow.exe" .
+        go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS:-}" -o "${STAGE_DIR}/bin/flow-cli.exe" .
     CGO_ENABLED=0 GOOS="windows" GOARCH="$GOARCH_TARGET" \
         go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS:-}" -o "${STAGE_DIR}/bin/crypto_tool.exe" ./crypto_tool
     CGO_ENABLED=0 GOOS="windows" GOARCH="$GOARCH_TARGET" \
@@ -138,8 +138,8 @@ PY
     InstallerType: zip
     NestedInstallerType: portable
     NestedInstallerFiles:
-      - RelativeFilePath: bin\flow.exe
-        PortableCommandAlias: flow
+      - RelativeFilePath: bin\flow-cli.exe
+        PortableCommandAlias: flow-cli
       - RelativeFilePath: bin\crypto_tool.exe
         PortableCommandAlias: crypto_tool
       - RelativeFilePath: bin\db_importer.exe

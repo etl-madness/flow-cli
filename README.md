@@ -167,7 +167,7 @@ For database-backed encrypted execution and offline encryption tooling, see [doc
 
 Build scripts, package manifests, `man` pages, GNU `info` documentation, WiX `.msi` definitions, and WinGet manifests are located in [packaging/](packaging/README.md).
 
-All packages compile `flow-cli` as `flow` (`flow.exe` on Windows) alongside `crypto_tool` and `db_importer` (`CGO_ENABLED=0`), use non-colliding package identifiers (**`flow-cli`** on Unix, **`ETLMadness.FlowCLI`** on WinGet), install into isolated directories so existing commands are never overwritten, and include **no background service**:
+All packages compile `flow-cli` as `flow-cli` (`flow-cli.exe` on Windows) alongside `crypto_tool` and `db_importer` (`CGO_ENABLED=0`), use non-colliding package identifiers (**`flow-cli`** on Unix, **`ETLMadness.FlowCLI`** on WinGet), install into isolated directories so existing commands are never overwritten, and include **no background service**:
 
 | Target Platform | Package Format | Build Script | Install Command | Uninstall Command |
 | --- | --- | --- | --- | --- |
@@ -190,7 +190,7 @@ sh ./packaging/scripts/build-all.sh host
 
 ### Installed Layout & Documentation
 
-* **Unix (`/opt/flow-cli`):** Binaries in `/opt/flow-cli/bin/{flow,crypto_tool,db_importer}`, manuals & schemas in `/opt/flow-cli/share/{man,info,xsd}`, with `PATH`/`MANPATH`/`INFOPATH` appended via `/etc/profile.d/flow-cli.sh` (Linux & OpenBSD), `/private/etc/paths.d/flow-cli` & `/private/etc/manpaths.d/flow-cli` (macOS), or `/usr/local/etc/profile.d/flow-cli.sh` & `/usr/local/etc/man.d/flow-cli.conf` (FreeBSD). Run `man flow`, `man crypto_tool`, `man db_importer`, `man 5 flow-pipeline`, or `info flow`.
+* **Unix (`/opt/flow-cli`):** Binaries in `/opt/flow-cli/bin/{flow-cli,crypto_tool,db_importer}`, manuals & schemas in `/opt/flow-cli/share/{man,info,xsd}`, with `PATH`/`MANPATH`/`INFOPATH` appended via `/etc/profile.d/flow-cli.sh` (Linux & OpenBSD), `/private/etc/paths.d/flow-cli` & `/private/etc/manpaths.d/flow-cli` (macOS), or `/usr/local/etc/profile.d/flow-cli.sh` & `/usr/local/etc/man.d/flow-cli.conf` (FreeBSD). Run `man flow-cli`, `man crypto_tool`, `man db_importer`, `man 5 flow-pipeline`, or `info flow-cli`.
 * **Windows (`.msi` & WinGet `.zip`):** `.msi` installs into `C:\Program Files\ETL Madness\Flow CLI\` (`bin\`, `docs\`, `share\xsd\`) and appends `bin\` to the end of `PATH` (`Part="last"`). Portable `.zip` installs into `%LOCALAPPDATA%\Microsoft\WinGet\Packages\ETLMadness.FlowCLI_...` and links `flow`, `crypto_tool`, and `db_importer` via WinGet Links without administrator privileges.
 
 See [packaging/README.md](packaging/README.md#installing--uninstalling-packages-by-os--format) and [packaging/winget/README.md](packaging/winget/README.md) for step-by-step installation, shell `PATH` activation, upgrade/uninstall commands, WiX setup, and code-signing configuration.
