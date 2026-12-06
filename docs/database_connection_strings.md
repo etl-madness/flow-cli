@@ -306,7 +306,7 @@ server=localhost;database=finance;integrated security=true;
 ```
 
 #### Example 6b: Linux, FreeBSD, OpenBSD & macOS Active Directory Kerberos (`authenticator=krb5`)
-On Unix hosts (`linux`, `freebsd`, `openbsd`, `darwin`), `go-flow` (CLI, `builder`, and `db_importer`) automatically registers the pure-Go Kerberos (`krb5`) authenticator via `github.com/etl-madness/flow` (`v1.4.5+`), strips any `FILE:` prefix from `KRB5CCNAME`/`KRB5_KTNAME`, and qualifies short `MSSQLSvc` SPNs using `AD_REALM` or `/etc/krb5.conf`.
+On Unix hosts (`linux`, `freebsd`, `openbsd`, `darwin`), `go-flow` (CLI and `db_importer`) automatically registers the pure-Go Kerberos (`krb5`) authenticator via `github.com/etl-madness/flow` (`v1.4.5+`), strips any `FILE:` prefix from `KRB5CCNAME`/`KRB5_KTNAME`, and qualifies short `MSSQLSvc` SPNs using `AD_REALM` or `/etc/krb5.conf`.
 
 1. **Acquire a MIT `FILE:` Kerberos ticket cache and export `KRB5CCNAME`:**
 ```sh
@@ -492,7 +492,7 @@ server=my-sql-srv.database.windows.net;database=warehouse;fedauth=ActiveDirector
 ```
 
 #### Example 13: Microsoft Entra Interactive (Browser MFA Prompt)
-Prompts the operator with an interactive browser or MFA authenticator prompt. Recommended for local developer workstations using Builder UI:
+Prompts the operator with an interactive browser or MFA authenticator prompt. Recommended for interactive local developer workstations:
 ```text
 sqlserver://admin@company.com@my-sql-srv.database.windows.net?database=dev_db&fedauth=ActiveDirectoryInteractive&applicationclientid=00000000-0000-0000-0000-000000000000&encrypt=true
 ```

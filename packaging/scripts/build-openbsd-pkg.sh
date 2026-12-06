@@ -1,8 +1,8 @@
 #!/bin/sh
 # Builds an OpenBSD (.tgz) package for ETL Madness Flow using pkg_create(1).
 # Installs binaries (flow, crypto_tool, db_importer), man pages, GNU Info
-# manual, XSD schemas, and license under /opt/flow, plus @sample config
-# /etc/profile.d/go-flow.sh.
+# manual, XSD schemas, and license under /opt/flow-cli, plus @sample config
+# /etc/profile.d/flow-cli.sh.
 # Does NOT install any /etc/rc.d daemon/service script.
 
 set -eu
@@ -54,38 +54,38 @@ OUT_PKG="${OUT_DIR}/${FULLPKGNAME}.tgz"
 
 rm -rf "$WORK_DIR"
 mkdir -p \
-    "${STAGE_DIR}/opt/flow/bin" \
-    "${STAGE_DIR}/opt/flow/share/examples" \
-    "${STAGE_DIR}/opt/flow/share/man/man1" \
-    "${STAGE_DIR}/opt/flow/share/man/man5" \
-    "${STAGE_DIR}/opt/flow/share/info" \
-    "${STAGE_DIR}/opt/flow/share/xsd" \
-    "${STAGE_DIR}/opt/flow/share/licenses" \
+    "${STAGE_DIR}/opt/flow-cli/bin" \
+    "${STAGE_DIR}/opt/flow-cli/share/examples" \
+    "${STAGE_DIR}/opt/flow-cli/share/man/man1" \
+    "${STAGE_DIR}/opt/flow-cli/share/man/man5" \
+    "${STAGE_DIR}/opt/flow-cli/share/info" \
+    "${STAGE_DIR}/opt/flow-cli/share/xsd" \
+    "${STAGE_DIR}/opt/flow-cli/share/licenses" \
     "$OUT_DIR"
 
-compile_flow_binaries "openbsd" "$GOARCH_TARGET" "${STAGE_DIR}/opt/flow/bin"
+compile_flow_binaries "openbsd" "$GOARCH_TARGET" "${STAGE_DIR}/opt/flow-cli/bin"
 stage_compressed_docs "$DOC_TMP"
 
 # OpenBSD @man expects uncompressed roff man pages and manages mandoc.db automatically.
-cp "${PACKAGING_DIR}/man/man1/flow.1" "${STAGE_DIR}/opt/flow/share/man/man1/flow.1"
-cp "${PACKAGING_DIR}/man/man1/crypto_tool.1" "${STAGE_DIR}/opt/flow/share/man/man1/crypto_tool.1"
-cp "${PACKAGING_DIR}/man/man1/db_importer.1" "${STAGE_DIR}/opt/flow/share/man/man1/db_importer.1"
-cp "${PACKAGING_DIR}/man/man5/flow-pipeline.5" "${STAGE_DIR}/opt/flow/share/man/man5/flow-pipeline.5"
-cp "${DOC_TMP}/info/flow.info.gz" "${STAGE_DIR}/opt/flow/share/info/flow.info.gz"
-cp "${DOC_TMP}/info/dir" "${STAGE_DIR}/opt/flow/share/info/dir"
-cp "${REPO_ROOT}/xsd/pipeline.xsd" "${STAGE_DIR}/opt/flow/share/xsd/pipeline.xsd"
-cp "${REPO_ROOT}/xsd/options.xsd" "${STAGE_DIR}/opt/flow/share/xsd/options.xsd"
-cp "${REPO_ROOT}/LICENSE" "${STAGE_DIR}/opt/flow/share/licenses/LICENSE"
-cp "${PACKAGING_DIR}/etc/profile.d/go-flow.sh" "${STAGE_DIR}/opt/flow/share/examples/go-flow.sh"
+cp "${PACKAGING_DIR}/man/man1/flow.1" "${STAGE_DIR}/opt/flow-cli/share/man/man1/flow.1"
+cp "${PACKAGING_DIR}/man/man1/crypto_tool.1" "${STAGE_DIR}/opt/flow-cli/share/man/man1/crypto_tool.1"
+cp "${PACKAGING_DIR}/man/man1/db_importer.1" "${STAGE_DIR}/opt/flow-cli/share/man/man1/db_importer.1"
+cp "${PACKAGING_DIR}/man/man5/flow-pipeline.5" "${STAGE_DIR}/opt/flow-cli/share/man/man5/flow-pipeline.5"
+cp "${DOC_TMP}/info/flow.info.gz" "${STAGE_DIR}/opt/flow-cli/share/info/flow.info.gz"
+cp "${DOC_TMP}/info/dir" "${STAGE_DIR}/opt/flow-cli/share/info/dir"
+cp "${REPO_ROOT}/xsd/pipeline.xsd" "${STAGE_DIR}/opt/flow-cli/share/xsd/pipeline.xsd"
+cp "${REPO_ROOT}/xsd/options.xsd" "${STAGE_DIR}/opt/flow-cli/share/xsd/options.xsd"
+cp "${REPO_ROOT}/LICENSE" "${STAGE_DIR}/opt/flow-cli/share/licenses/LICENSE"
+cp "${PACKAGING_DIR}/etc/profile.d/flow-cli.sh" "${STAGE_DIR}/opt/flow-cli/share/examples/flow-cli.sh"
 
 chmod 0644 \
-    "${STAGE_DIR}/opt/flow/share/man/man1/"*.1 \
-    "${STAGE_DIR}/opt/flow/share/man/man5/"*.5 \
-    "${STAGE_DIR}/opt/flow/share/info/flow.info.gz" \
-    "${STAGE_DIR}/opt/flow/share/info/dir" \
-    "${STAGE_DIR}/opt/flow/share/xsd/"*.xsd \
-    "${STAGE_DIR}/opt/flow/share/licenses/LICENSE" \
-    "${STAGE_DIR}/opt/flow/share/examples/go-flow.sh"
+    "${STAGE_DIR}/opt/flow-cli/share/man/man1/"*.1 \
+    "${STAGE_DIR}/opt/flow-cli/share/man/man5/"*.5 \
+    "${STAGE_DIR}/opt/flow-cli/share/info/flow.info.gz" \
+    "${STAGE_DIR}/opt/flow-cli/share/info/dir" \
+    "${STAGE_DIR}/opt/flow-cli/share/xsd/"*.xsd \
+    "${STAGE_DIR}/opt/flow-cli/share/licenses/LICENSE" \
+    "${STAGE_DIR}/opt/flow-cli/share/examples/flow-cli.sh"
 
 cp "${PACKAGING_DIR}/openbsd/PLIST.tmpl" "$PLIST_FILE"
 
@@ -94,13 +94,13 @@ log_info "Building OpenBSD package (${OBSD_ARCH})..."
     -A "$OBSD_ARCH" \
     -B "$STAGE_DIR" \
     -d "${PACKAGING_DIR}/openbsd/DESCR" \
-    -D COMMENT="ETL Madness Flow pipeline engine and utilities (/opt/flow)" \
+    -D COMMENT="ETL Madness Flow CLI and utilities (/opt/flow-cli)" \
     -D FULLPKGPATH="misc/${PKG_NAME}" \
     -D MAINTAINER="$MAINTAINER" \
     -D HOMEPAGE="$HOMEPAGE" \
     -D FTP="yes" \
     -f "$PLIST_FILE" \
-    -p "/opt/flow" \
+    -p "/opt/flow-cli" \
     "$OUT_PKG"
 
 if [ -n "${OPENBSD_SIGNIFY_KEY:-}" ]; then

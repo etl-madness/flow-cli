@@ -1,11 +1,15 @@
 
-# Flow: Modern, Lightweight ETL & Workflow Orchestration Engine (v1.3.0)
+# Flow CLI: Modern, Lightweight ETL & Workflow Orchestration Engine (v1.0.0)
 
-**Flow** is a single-binary, high-performance ETL execution engine and workflow orchestrator built in Go. Designed as a modern alternative to bloated legacy ETL tools (e.g., SSIS) and complex code-heavy orchestrators (e.g., Apache Airflow), Flow combines declarative XML pipelines, native cross-database execution, automated compliance telemetry, and built-in cryptographic security (AES-256-GCM encryption & multi-standard digital signatures).
+**flow-cli** is the terminal-only command-line member of the Flow Ecosystem. It is a single-binary, high-performance ETL execution engine and workflow orchestrator built in Go. It combines declarative XML pipelines, native cross-database execution, automated compliance telemetry, and cryptographic security (AES-256-GCM encryption and multi-standard digital signatures).
 
-Whether you are looking to streamline database batch jobs, replace fragile shell/Python scripts, or enforce strict audit logging across heterogeneous databases, Flow delivers zero-dependency pipeline execution with enterprise-grade reliability.
+flow-cli does not include a built-in graphical interface or the SQLite builder database used by go-flow. Use flow-cli to run pipelines, automate workflows, and integrate Flow into scripts and CI/CD systems.
 
 **Online Documentation:** [https://etl-madness.github.io/flow-docs/](https://etl-madness.github.io/flow-docs/)
+
+**Getting Started:** [docs/guides/GETTING_STARTED.md](docs/guides/GETTING_STARTED.md)
+
+**Security Overview:** [docs/guides/SECURITY_OVERVIEW.md](docs/guides/SECURITY_OVERVIEW.md)
 
 ---
 
@@ -105,7 +109,7 @@ Whether you are looking to streamline database batch jobs, replace fragile shell
 
 * **Unified Envelopes & Companion Files:** Supports self-contained `FLOWSIGNED:v1:...` packages, `FLOWSIG:v1:...` text envelopes, and auto-detecting companion signature files (`.sig`, `.asc`, `.p7s`).
 
-* **Decoupled Verification Lifecycle:** Strict **Verify -> Decrypt -> Parse -> Execute** pipeline prevents tampered resources from executing. Full documentation in [docs/SIGNATURES.md](docs/SIGNATURES.md) and [docs/security_order_and_options.md](docs/security_order_and_options.md).
+* **Decoupled Verification Lifecycle:** Strict **Verify -> Decrypt -> Parse -> Execute** pipeline prevents tampered resources from executing. Full documentation in [docs/SIGNATURES.md](docs/SIGNATURES.md) and [docs/guides/SECURITY_OVERVIEW.md](docs/guides/SECURITY_OVERVIEW.md).
 
 
 
@@ -118,7 +122,7 @@ Whether you are looking to streamline database batch jobs, replace fragile shell
 Validate XML structural schemas (XSD) and AST node integrity without executing data operations:
 
 ```bash
-flow -file production_etl.xml -validate
+flow-cli -file production_etl.xml -validate
 
 ```
 
@@ -127,7 +131,7 @@ flow -file production_etl.xml -validate
 Run pre-flight validation nodes to verify prerequisites:
 
 ```bash
-flow -file production_etl.xml -preflight
+flow-cli -file production_etl.xml -preflight
 
 ```
 
@@ -136,7 +140,7 @@ flow -file production_etl.xml -preflight
 Execute a pipeline with custom variable overrides, an environment override config, and stream live execution telemetry:
 
 ```bash
-flow -file pipelines/daily_etl.xml \
+flow-cli -file pipelines/daily_etl.xml \
      -config config/prod.xml \
      -vars "BatchID=20260907,TargetSchema=dw_staging" \
      -format stream \
@@ -149,7 +153,7 @@ flow -file pipelines/daily_etl.xml \
 Execute a pipeline that has been encrypted with AES-256-GCM using `-encrypted` and `-secure-key` (or the `FLOW_SECURE_KEY` environment variable):
 
 ```bash
-flow -file pipelines/daily_etl.xml.enc \
+flow-cli -file pipelines/daily_etl.xml.enc \
      -encrypted \
      -secure-key "MySecretPassphrase123!" \
      -format stream
@@ -159,24 +163,24 @@ For database-backed encrypted execution and offline encryption tooling, see [doc
 
 ---
 
-## OS Packaging & Installation (Unix `/opt/flow` & Windows WinGet)
+## OS Packaging & Installation (Unix `/opt/flow-cli` & Windows WinGet)
 
 Build scripts, package manifests, `man` pages, GNU `info` documentation, WiX `.msi` definitions, and WinGet manifests are located in [packaging/](packaging/README.md).
 
-All packages compile `go-flow` as `flow` (`flow.exe` on Windows) alongside `crypto_tool` and `db_importer` (`CGO_ENABLED=0`), use non-colliding package identifiers (**`go-flow`** on Unix, **`ETLMadness.GoFlow`** on WinGet), install into isolated directories so existing commands are never overwritten, and include **no background service**:
+All packages compile `flow-cli` as `flow` (`flow.exe` on Windows) alongside `crypto_tool` and `db_importer` (`CGO_ENABLED=0`), use non-colliding package identifiers (**`flow-cli`** on Unix, **`ETLMadness.FlowCLI`** on WinGet), install into isolated directories so existing commands are never overwritten, and include **no background service**:
 
 | Target Platform | Package Format | Build Script | Install Command | Uninstall Command |
 | --- | --- | --- | --- | --- |
-| **Debian / Ubuntu** | `.deb` | `sh ./packaging/scripts/build-deb.sh [amd64\|arm64]` | `sudo apt install ./packaging/dist/go-flow_*.deb` | `sudo apt purge go-flow` |
-| **RHEL / Fedora / Rocky / Alma** | `.rpm` | `sh ./packaging/scripts/build-rpm.sh [amd64\|arm64]` | `sudo dnf install ./packaging/dist/go-flow-*.rpm` | `sudo dnf remove go-flow` |
-| **SUSE / openSUSE** | `.rpm` | `sh ./packaging/scripts/build-rpm.sh [amd64\|arm64]` | `sudo zypper --no-gpg-checks install ./packaging/dist/go-flow-*.rpm` | `sudo zypper remove go-flow` |
-| **Arch Linux / Manjaro** | `.pkg.tar.zst` | `sh ./packaging/scripts/build-arch.sh [amd64\|arm64]` | `sudo pacman -U ./packaging/dist/go-flow-*.pkg.tar.zst` | `sudo pacman -Rns go-flow` |
-| **macOS** | `.pkg` | `sh ./packaging/scripts/build-macos-pkg.sh [arm64\|amd64\|universal]` | `sudo installer -pkg ./packaging/dist/go-flow-*.pkg -target /` | See [macOS uninstall](packaging/README.md#5-macos-pkg) |
-| **FreeBSD** | `.pkg` | `sh ./packaging/scripts/build-freebsd-pkg.sh [amd64\|arm64]` | `sudo pkg add ./packaging/dist/go-flow-*.pkg` | `sudo pkg delete go-flow` |
-| **OpenBSD** | `.tgz` | `sh ./packaging/scripts/build-openbsd-pkg.sh [amd64\|arm64]` | `doas pkg_add -D unsigned ./packaging/dist/openbsd-amd64/go-flow-*.tgz` | `doas pkg_delete go-flow` |
-| **Windows (WinGet)** | `.zip` / `.msi` + YAML | `.\packaging\scripts\Build-Windows.ps1 -Format all` | `winget install --id ETLMadness.GoFlow` *(or `--manifest <dir>`)* | `winget uninstall --id ETLMadness.GoFlow` |
-| **Windows (Standalone MSI)** | `.msi` | `.\packaging\scripts\Build-Windows.ps1 -Format msi` | `msiexec /i .\packaging\dist\go-flow-*-windows-amd64.msi /qn` | `msiexec /x .\packaging\dist\go-flow-*-windows-amd64.msi /qn` |
-| **Windows (Portable ZIP)** | `.zip` | `.\packaging\scripts\Build-Windows.ps1 -Format zip` | `Expand-Archive .\packaging\dist\go-flow-*-windows-amd64.zip -DestinationPath C:\Tools\Flow` | Remove extracted folder |
+| **Debian / Ubuntu** | `.deb` | `sh ./packaging/scripts/build-deb.sh [amd64\|arm64]` | `sudo apt install ./packaging/dist/flow-cli_*.deb` | `sudo apt purge flow-cli` |
+| **RHEL / Fedora / Rocky / Alma** | `.rpm` | `sh ./packaging/scripts/build-rpm.sh [amd64\|arm64]` | `sudo dnf install ./packaging/dist/flow-cli-*.rpm` | `sudo dnf remove flow-cli` |
+| **SUSE / openSUSE** | `.rpm` | `sh ./packaging/scripts/build-rpm.sh [amd64\|arm64]` | `sudo zypper --no-gpg-checks install ./packaging/dist/flow-cli-*.rpm` | `sudo zypper remove flow-cli` |
+| **Arch Linux / Manjaro** | `.pkg.tar.zst` | `sh ./packaging/scripts/build-arch.sh [amd64\|arm64]` | `sudo pacman -U ./packaging/dist/flow-cli-*.pkg.tar.zst` | `sudo pacman -Rns flow-cli` |
+| **macOS** | `.pkg` | `sh ./packaging/scripts/build-macos-pkg.sh [arm64\|amd64\|universal]` | `sudo installer -pkg ./packaging/dist/flow-cli-*.pkg -target /` | See [macOS uninstall](packaging/README.md#5-macos-pkg) |
+| **FreeBSD** | `.pkg` | `sh ./packaging/scripts/build-freebsd-pkg.sh [amd64\|arm64]` | `sudo pkg add ./packaging/dist/flow-cli-*.pkg` | `sudo pkg delete flow-cli` |
+| **OpenBSD** | `.tgz` | `sh ./packaging/scripts/build-openbsd-pkg.sh [amd64\|arm64]` | `doas pkg_add -D unsigned ./packaging/dist/openbsd-amd64/flow-cli-*.tgz` | `doas pkg_delete flow-cli` |
+| **Windows (WinGet)** | `.zip` / `.msi` + YAML | `.\packaging\scripts\Build-Windows.ps1 -Format all` | `winget install --id ETLMadness.FlowCLI` *(or `--manifest <dir>`)* | `winget uninstall --id ETLMadness.FlowCLI` |
+| **Windows (Standalone MSI)** | `.msi` | `.\packaging\scripts\Build-Windows.ps1 -Format msi` | `msiexec /i .\packaging\dist\flow-cli-*-windows-amd64.msi /qn` | `msiexec /x .\packaging\dist\flow-cli-*-windows-amd64.msi /qn` |
+| **Windows (Portable ZIP)** | `.zip` | `.\packaging\scripts\Build-Windows.ps1 -Format zip` | `Expand-Archive .\packaging\dist\flow-cli-*-windows-amd64.zip -DestinationPath C:\Tools\Flow` | Remove extracted folder |
 
 To automatically build native package(s) for the current Unix host into `packaging/dist/`:
 
@@ -186,8 +190,8 @@ sh ./packaging/scripts/build-all.sh host
 
 ### Installed Layout & Documentation
 
-* **Unix (`/opt/flow`):** Binaries in `/opt/flow/bin/{flow,crypto_tool,db_importer}`, manuals & schemas in `/opt/flow/share/{man,info,xsd}`, with `PATH`/`MANPATH`/`INFOPATH` appended via `/etc/profile.d/go-flow.sh` (Linux & OpenBSD), `/private/etc/paths.d/go-flow` & `/private/etc/manpaths.d/go-flow` (macOS), or `/usr/local/etc/profile.d/go-flow.sh` & `/usr/local/etc/man.d/go-flow.conf` (FreeBSD). Run `man flow`, `man crypto_tool`, `man db_importer`, `man 5 flow-pipeline`, or `info flow`.
-* **Windows (`.msi` & WinGet `.zip`):** `.msi` installs into `C:\Program Files\ETL Madness\Flow\` (`bin\`, `docs\`, `share\xsd\`) and appends `bin\` to the end of `PATH` (`Part="last"`). Portable `.zip` installs into `%LOCALAPPDATA%\Microsoft\WinGet\Packages\ETLMadness.GoFlow_...` and links `flow`, `crypto_tool`, and `db_importer` via WinGet Links without admin privileges.
+* **Unix (`/opt/flow-cli`):** Binaries in `/opt/flow-cli/bin/{flow,crypto_tool,db_importer}`, manuals & schemas in `/opt/flow-cli/share/{man,info,xsd}`, with `PATH`/`MANPATH`/`INFOPATH` appended via `/etc/profile.d/flow-cli.sh` (Linux & OpenBSD), `/private/etc/paths.d/flow-cli` & `/private/etc/manpaths.d/flow-cli` (macOS), or `/usr/local/etc/profile.d/flow-cli.sh` & `/usr/local/etc/man.d/flow-cli.conf` (FreeBSD). Run `man flow`, `man crypto_tool`, `man db_importer`, `man 5 flow-pipeline`, or `info flow`.
+* **Windows (`.msi` & WinGet `.zip`):** `.msi` installs into `C:\Program Files\ETL Madness\Flow CLI\` (`bin\`, `docs\`, `share\xsd\`) and appends `bin\` to the end of `PATH` (`Part="last"`). Portable `.zip` installs into `%LOCALAPPDATA%\Microsoft\WinGet\Packages\ETLMadness.FlowCLI_...` and links `flow`, `crypto_tool`, and `db_importer` via WinGet Links without administrator privileges.
 
 See [packaging/README.md](packaging/README.md#installing--uninstalling-packages-by-os--format) and [packaging/winget/README.md](packaging/winget/README.md) for step-by-step installation, shell `PATH` activation, upgrade/uninstall commands, WiX setup, and code-signing configuration.
 

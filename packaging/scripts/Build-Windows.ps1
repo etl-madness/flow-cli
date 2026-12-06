@@ -1,14 +1,14 @@
 ﻿<#
 .SYNOPSIS
     Builds Windows WinGet-compatible packages (.zip portable archive and .msi installer)
-    and generates validated WinGet 1.6.0 multi-file YAML manifests for ETLMadness.GoFlow.
+    and generates validated WinGet 1.6.0 multi-file YAML manifests for ETLMadness.FlowCLI.
 
 .DESCRIPTION
     Compiles flow.exe, crypto_tool.exe, and db_importer.exe (with no Windows service),
     bundles XSD schemas and CLI/XML documentation, builds:
-      1. go-flow-<version>-windows-<arch>.zip (WinGet NestedInstallerType: portable)
-      2. go-flow-<version>-windows-<arch>.msi (WiX v4/v5/v6 'wix', WiX v3 'candle/light', or 'wixl')
-    and generates WinGet manifests in packaging/dist/winget/e/ETLMadness/GoFlow/<version>/.
+      1. flow-cli-<version>-windows-<arch>.zip (WinGet NestedInstallerType: portable)
+      2. flow-cli-<version>-windows-<arch>.msi (WiX v4/v5/v6 'wix', WiX v3 'candle/light', or 'wixl')
+    and generates WinGet manifests in packaging/dist/winget/e/ETLMadness/FlowCLI/<version>/.
 
 .EXAMPLE
     .\packaging\scripts\Build-Windows.ps1
@@ -61,7 +61,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 }
 
 if ([string]::IsNullOrWhiteSpace($ReleaseBaseUrl)) {
-    $ReleaseBaseUrl = "https://github.com/etl-madness/go-flow/releases/download/v$Version"
+    $ReleaseBaseUrl = "https://github.com/etl-madness/flow-cli/releases/download/v$Version"
 }
 $ReleaseBaseUrl = $ReleaseBaseUrl.TrimEnd('/')
 
@@ -83,7 +83,7 @@ function Get-DeterministicProductCode {
     param([string]$Ver, [string]$GoArch)
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try {
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes("ETLMadness.GoFlow.MSI:$Ver`:$GoArch")
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes("ETLMadness.FlowCLI.MSI:$Ver`:$GoArch")
         $hash = $sha.ComputeHash($bytes)
         $guidBytes = New-Object byte[] 16
         [Array]::Copy($hash, 0, $guidBytes, 0, 16)
@@ -289,7 +289,7 @@ foreach ($goArch in $archList) {
     Stage-WindowsPayload -GoArch $goArch -StageDir $stageDir
 
     if ($Format -in @("all", "zip")) {
-        $zipName = "go-flow-$Version-windows-$goArch.zip"
+        $zipName = "flow-cli-$Version-windows-$goArch.zip"
         $zipPath = Join-Path $DistDir $zipName
         Build-PortableZip -StageDir $stageDir -OutZip $zipPath
         $zipSha256 = (Get-FileHash -Algorithm SHA256 -Path $zipPath).Hash.ToUpperInvariant()
@@ -312,7 +312,7 @@ foreach ($goArch in $archList) {
     }
 
     if ($Format -in @("all", "msi")) {
-        $msiName = "go-flow-$Version-windows-$goArch.msi"
+        $msiName = "flow-cli-$Version-windows-$goArch.msi"
         $msiPath = Join-Path $DistDir $msiName
         $productCode = Get-DeterministicProductCode -Ver $Version -GoArch $goArch
         $msiBuilt = Build-WindowsMsi -GoArch $goArch -StageDir $stageDir -OutMsi $msiPath -ProductCode $productCode
@@ -341,13 +341,13 @@ if ($installerEntries.Count -eq 0) {
     throw "No Windows installer artifacts were produced."
 }
 
-$wingetManifestDir = Join-Path $DistDir "winget\e\ETLMadness\GoFlow\$Version"
+$wingetManifestDir = Join-Path $DistDir "winget\e\ETLMadness\FlowCLI\$Version"
 New-Item -ItemType Directory -Path $wingetManifestDir -Force | Out-Null
 
 $versionYaml = @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.GoFlow
+PackageIdentifier: ETLMadness.FlowCLI
 PackageVersion: $Version
 DefaultLocale: en-US
 ManifestType: version
@@ -357,23 +357,23 @@ ManifestVersion: 1.6.0
 $localeYaml = @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.GoFlow
+PackageIdentifier: ETLMadness.FlowCLI
 PackageVersion: $Version
 PackageLocale: en-US
 Publisher: ETL Madness
 PublisherUrl: https://github.com/etl-madness
-PublisherSupportUrl: https://github.com/etl-madness/go-flow/issues
+PublisherSupportUrl: https://github.com/etl-madness/flow-cli/issues
 PackageName: ETL Madness Flow
-PackageUrl: https://github.com/etl-madness/go-flow
+PackageUrl: https://github.com/etl-madness/flow-cli
 License: MIT
-LicenseUrl: https://github.com/etl-madness/go-flow/blob/main/LICENSE
+LicenseUrl: https://github.com/etl-madness/flow-cli/blob/main/LICENSE
 ShortDescription: Lightweight XML-driven ETL pipeline engine, crypto_tool, and db_importer.
 Description: >-
   ETL Madness Flow is a zero-dependency Go ETL execution engine and workflow orchestrator
-  comprising flow (core pipeline runner, validator, and HTMX visual builder),
+  comprising flow (core pipeline runner and validator),
   crypto_tool (AES-256-GCM encryption and OpenSSL/OpenPGP/PKCS#7 digital signatures),
   and db_importer (SQL Server XML repository importer and exporter).
-Moniker: go-flow
+Moniker: flow-cli
 Tags:
   - cli
   - database
@@ -392,7 +392,7 @@ $joinedInstallers = ($installerEntries -join "`n")
 $installerYaml = @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.GoFlow
+PackageIdentifier: ETLMadness.FlowCLI
 PackageVersion: $Version
 Commands:
   - flow
@@ -405,9 +405,9 @@ ManifestVersion: 1.6.0
 "@
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.GoFlow.yaml"), ($versionYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
-[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.GoFlow.locale.en-US.yaml"), ($localeYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
-[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.GoFlow.installer.yaml"), ($installerYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLI.yaml"), ($versionYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLI.locale.en-US.yaml"), ($localeYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLI.installer.yaml"), ($installerYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
 
 Write-Host "[INFO] Generated WinGet manifests in: $wingetManifestDir"
 

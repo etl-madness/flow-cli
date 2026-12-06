@@ -1,14 +1,12 @@
 ## Executive Overview
 
-**Flow** is an enterprise data integration and pipeline orchestration engine designed to automate, validate, and monitor complex ETL (Extract, Transform, Load) workflows. Built as a lightweight, low-overhead Go application, Flow enables organizations to define data processing jobs in structured XML or via an embedded web builder, execute parallel and conditional logic, automatically log operational telemetry to centralized databases, and auto-generate workflow documentation.
+**Flow** is an enterprise data integration and pipeline orchestration engine designed to automate, validate, and monitor complex ETL (Extract, Transform, Load) workflows. Built as a lightweight, low-overhead Go application, Flow enables organizations to define data processing jobs in structured XML, execute parallel and conditional logic, automatically log operational telemetry to centralized databases, and auto-generate workflow documentation.
 
-By combining traditional relational database support with high-performance Key-Value (K/V) stores and a visual web interface, Flow reduces operational overhead, accelerates job design, and enforces standardized auditing across heterogeneous enterprise data environments.
+By combining traditional relational database support with high-performance Key-Value (K/V) stores, Flow reduces operational overhead, accelerates job design, and enforces standardized auditing across heterogeneous enterprise data environments.
 
 ---
 
 ## Core Business Features
-
-### 1. Interactive Web Builder & Low-Code Orchestration
 
 
 
@@ -89,4 +87,4 @@ By combining traditional relational database support with high-performance Key-V
 
 ## Strategic Value & ROI Impact
 
-Flow delivers a versatile, enterprise-ready data execution framework that eliminates the complexity of managing custom, brittle ETL scripts. By uniting an intuitive visual Web Builder with dual-mode storage support (relational and key-value) and automated compliance tracking, Flow enables organizations to scale their data operations efficiently while maintaining strict audit controls.
+Flow delivers a versatile, enterprise-ready data execution framework that eliminates the complexity of managing custom, brittle ETL scripts. By combining dual-mode storage support (relational and key-value) with automated compliance tracking, Flow enables organizations to scale their data operations efficiently while maintaining strict audit controls.

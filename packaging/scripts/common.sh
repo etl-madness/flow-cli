@@ -10,11 +10,11 @@ REPO_ROOT=$(CDPATH= cd -- "${PACKAGING_DIR}/.." && pwd)
 
 BUILD_ROOT="${BUILD_ROOT:-${PACKAGING_DIR}/build}"
 DIST_DIR="${DIST_DIR:-${PACKAGING_DIR}/dist}"
-PKG_NAME="${PKG_NAME:-go-flow}"
-INSTALL_PREFIX="/opt/flow"
+PKG_NAME="${PKG_NAME:-flow-cli}"
+INSTALL_PREFIX="/opt/flow-cli"
 FLOW_RELEASE="${FLOW_RELEASE:-1}"
 MAINTAINER="${MAINTAINER:-ETL Madness <maintainers@etl-madness.invalid>}"
-HOMEPAGE="${HOMEPAGE:-https://github.com/etl-madness/go-flow}"
+HOMEPAGE="${HOMEPAGE:-https://github.com/etl-madness/flow-cli}"
 
 log_info() {
     printf '[INFO] %s\n' "$*"
@@ -34,7 +34,7 @@ resolve_version() {
     elif command -v git >/dev/null 2>&1 && git -C "$REPO_ROOT" describe --tags --abbrev=0 >/dev/null 2>&1; then
         raw_ver=$(git -C "$REPO_ROOT" describe --tags --abbrev=0)
     else
-        raw_ver="1.2.2"
+        raw_ver="1.0.0"
     fi
     # Strip leading 'v' or 'V'
     printf '%s' "$raw_ver" | sed 's/^[vV]//'

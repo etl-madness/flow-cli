@@ -1,8 +1,8 @@
 #!/bin/sh
 # Builds a FreeBSD (.pkg) package for ETL Madness Flow.
 # Installs binaries (flow, crypto_tool, db_importer), man pages, GNU Info
-# manual, XSD schemas, and license under /opt/flow, plus PATH and MANPATH
-# drop-ins under /usr/local/etc/profile.d/go-flow.sh and /usr/local/etc/man.d/go-flow.conf.
+# manual, XSD schemas, and license under /opt/flow-cli, plus PATH and MANPATH
+# drop-ins under /usr/local/etc/profile.d/flow-cli.sh and /usr/local/etc/man.d/flow-cli.conf.
 # Does NOT install any /usr/local/etc/rc.d service script.
 
 set -eu
@@ -40,40 +40,40 @@ PLIST_FILE="${WORK_DIR}/pkg-plist"
 
 rm -rf "$WORK_DIR"
 mkdir -p \
-    "${STAGE_DIR}/opt/flow/bin" \
-    "${STAGE_DIR}/opt/flow/share/man/man1" \
-    "${STAGE_DIR}/opt/flow/share/man/man5" \
-    "${STAGE_DIR}/opt/flow/share/info" \
-    "${STAGE_DIR}/opt/flow/share/xsd" \
-    "${STAGE_DIR}/opt/flow/share/licenses" \
+    "${STAGE_DIR}/opt/flow-cli/bin" \
+    "${STAGE_DIR}/opt/flow-cli/share/man/man1" \
+    "${STAGE_DIR}/opt/flow-cli/share/man/man5" \
+    "${STAGE_DIR}/opt/flow-cli/share/info" \
+    "${STAGE_DIR}/opt/flow-cli/share/xsd" \
+    "${STAGE_DIR}/opt/flow-cli/share/licenses" \
     "${STAGE_DIR}/usr/local/etc/profile.d" \
     "${STAGE_DIR}/usr/local/etc/man.d" \
     "$DIST_DIR"
 
-compile_flow_binaries "freebsd" "$GOARCH_TARGET" "${STAGE_DIR}/opt/flow/bin"
+compile_flow_binaries "freebsd" "$GOARCH_TARGET" "${STAGE_DIR}/opt/flow-cli/bin"
 stage_compressed_docs "$DOC_TMP"
 
-cp "${DOC_TMP}/man1/"*.1.gz "${STAGE_DIR}/opt/flow/share/man/man1/"
-cp "${DOC_TMP}/man5/"*.5.gz "${STAGE_DIR}/opt/flow/share/man/man5/"
-cp "${DOC_TMP}/info/flow.info.gz" "${STAGE_DIR}/opt/flow/share/info/flow.info.gz"
-cp "${DOC_TMP}/info/dir" "${STAGE_DIR}/opt/flow/share/info/dir"
-cp "${REPO_ROOT}/xsd/pipeline.xsd" "${STAGE_DIR}/opt/flow/share/xsd/pipeline.xsd"
-cp "${REPO_ROOT}/xsd/options.xsd" "${STAGE_DIR}/opt/flow/share/xsd/options.xsd"
-cp "${REPO_ROOT}/LICENSE" "${STAGE_DIR}/opt/flow/share/licenses/LICENSE"
-cp "${PACKAGING_DIR}/etc/profile.d/go-flow.sh" "${STAGE_DIR}/usr/local/etc/profile.d/go-flow.sh"
-printf 'MANPATH /opt/flow/share/man\n' > "${STAGE_DIR}/usr/local/etc/man.d/go-flow.conf"
+cp "${DOC_TMP}/man1/"*.1.gz "${STAGE_DIR}/opt/flow-cli/share/man/man1/"
+cp "${DOC_TMP}/man5/"*.5.gz "${STAGE_DIR}/opt/flow-cli/share/man/man5/"
+cp "${DOC_TMP}/info/flow.info.gz" "${STAGE_DIR}/opt/flow-cli/share/info/flow.info.gz"
+cp "${DOC_TMP}/info/dir" "${STAGE_DIR}/opt/flow-cli/share/info/dir"
+cp "${REPO_ROOT}/xsd/pipeline.xsd" "${STAGE_DIR}/opt/flow-cli/share/xsd/pipeline.xsd"
+cp "${REPO_ROOT}/xsd/options.xsd" "${STAGE_DIR}/opt/flow-cli/share/xsd/options.xsd"
+cp "${REPO_ROOT}/LICENSE" "${STAGE_DIR}/opt/flow-cli/share/licenses/LICENSE"
+cp "${PACKAGING_DIR}/etc/profile.d/flow-cli.sh" "${STAGE_DIR}/usr/local/etc/profile.d/flow-cli.sh"
+printf 'MANPATH /opt/flow-cli/share/man\n' > "${STAGE_DIR}/usr/local/etc/man.d/flow-cli.conf"
 
 chmod 0644 \
-    "${STAGE_DIR}/opt/flow/share/man/man1/"*.1.gz \
-    "${STAGE_DIR}/opt/flow/share/man/man5/"*.5.gz \
-    "${STAGE_DIR}/opt/flow/share/info/flow.info.gz" \
-    "${STAGE_DIR}/opt/flow/share/info/dir" \
-    "${STAGE_DIR}/opt/flow/share/xsd/"*.xsd \
-    "${STAGE_DIR}/opt/flow/share/licenses/LICENSE" \
-    "${STAGE_DIR}/usr/local/etc/profile.d/go-flow.sh" \
-    "${STAGE_DIR}/usr/local/etc/man.d/go-flow.conf"
+    "${STAGE_DIR}/opt/flow-cli/share/man/man1/"*.1.gz \
+    "${STAGE_DIR}/opt/flow-cli/share/man/man5/"*.5.gz \
+    "${STAGE_DIR}/opt/flow-cli/share/info/flow.info.gz" \
+    "${STAGE_DIR}/opt/flow-cli/share/info/dir" \
+    "${STAGE_DIR}/opt/flow-cli/share/xsd/"*.xsd \
+    "${STAGE_DIR}/opt/flow-cli/share/licenses/LICENSE" \
+    "${STAGE_DIR}/usr/local/etc/profile.d/flow-cli.sh" \
+    "${STAGE_DIR}/usr/local/etc/man.d/flow-cli.conf"
 
-SIZE_KB=$(du -sk "${STAGE_DIR}/opt/flow" "${STAGE_DIR}/usr/local/etc" | awk '{s+=$1} END {print s}')
+SIZE_KB=$(du -sk "${STAGE_DIR}/opt/flow-cli" "${STAGE_DIR}/usr/local/etc" | awk '{s+=$1} END {print s}')
 FLATSIZE=$((SIZE_KB * 1024))
 
 sed \
@@ -83,20 +83,20 @@ sed \
     "${PACKAGING_DIR}/freebsd/+MANIFEST.tmpl" > "$MANIFEST_FILE"
 
 cat > "$PLIST_FILE" <<'EOF'
-/opt/flow/bin/flow
-/opt/flow/bin/crypto_tool
-/opt/flow/bin/db_importer
-/opt/flow/share/man/man1/flow.1.gz
-/opt/flow/share/man/man1/crypto_tool.1.gz
-/opt/flow/share/man/man1/db_importer.1.gz
-/opt/flow/share/man/man5/flow-pipeline.5.gz
-/opt/flow/share/info/flow.info.gz
-/opt/flow/share/info/dir
-/opt/flow/share/xsd/pipeline.xsd
-/opt/flow/share/xsd/options.xsd
-/opt/flow/share/licenses/LICENSE
-@config /usr/local/etc/profile.d/go-flow.sh
-@config /usr/local/etc/man.d/go-flow.conf
+/opt/flow-cli/bin/flow
+/opt/flow-cli/bin/crypto_tool
+/opt/flow-cli/bin/db_importer
+/opt/flow-cli/share/man/man1/flow.1.gz
+/opt/flow-cli/share/man/man1/crypto_tool.1.gz
+/opt/flow-cli/share/man/man1/db_importer.1.gz
+/opt/flow-cli/share/man/man5/flow-pipeline.5.gz
+/opt/flow-cli/share/info/flow.info.gz
+/opt/flow-cli/share/info/dir
+/opt/flow-cli/share/xsd/pipeline.xsd
+/opt/flow-cli/share/xsd/options.xsd
+/opt/flow-cli/share/licenses/LICENSE
+@config /usr/local/etc/profile.d/flow-cli.sh
+@config /usr/local/etc/man.d/flow-cli.conf
 EOF
 
 PKG_TMP_OUT="${WORK_DIR}/pkg-out"

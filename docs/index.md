@@ -1,6 +1,5 @@
 ---
 title: Flow (go-flow) Documentation Hub
-description: Single-Binary, Zero-Dependency ETL & Workflow Orchestration Engine in Go with an Embedded HTMX Visual Studio
 ---
 
 # Flow (`go-flow`) Documentation Hub
@@ -124,7 +123,7 @@ All documentation in the `docs/` repository is organized below by topic.
 
 | Document | Description |
 | :--- | :--- |
-| [**Security Order of Operations & Options**](guides/SECURITY_ORDER_AND_OPTIONS.md) | Deep dive into **Encrypt-then-Sign** vs. **Sign-then-Encrypt** vs. **Detached Signatures**, key precedence, and security flags. |
+| [**Security Overview**](guides/SECURITY_OVERVIEW.md) | Deep dive into **Encrypt-then-Sign** vs. **Sign-then-Encrypt** vs. **Detached Signatures**, key precedence, and security flags. |
 | [**Single-File Cryptography (Combined Encryption & Signatures)**](guides/COMBINED_ENCRYPTION_AND_SIGNATURES.md) | End-to-end Windows (PowerShell/Cert Store) and Linux/macOS (OpenSSL/Bash) walkthroughs for unified `.sec` packages (`-wrap`). |
 | [**Cross-Platform Encryption Guide (`FLOWENC:v1:`)**](guides/ENCRYPTION.md) | AES-256-GCM architecture, PBKDF2-HMAC-SHA256 key derivation, memory zeroization, and at-rest database encryption. |
 | [**Cross-Platform Digital Signatures Guide (`FLOWSIG:v1:`)**](guides/SIGNATURES.md) | Pure-Go verification and signing with OpenSSL (RSA/ECDSA/Ed25519), PKCS#7/CMS (`.p7s`), and OpenPGP/GPG (`.asc`). |

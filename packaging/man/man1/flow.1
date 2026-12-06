@@ -2,16 +2,16 @@
 .\" Generated from COMPLETE_CLI_OPTIONS_AND_ARGUMENTS.md and SUMMARY_OF_AVAILABLE_OPTIONS.md
 .TH FLOW 1 "November 2026" "ETL Madness Flow 1.2.2" "User Commands"
 .SH NAME
-flow \- ETL pipeline execution engine, validator, visual builder server, and repository manager
+flow \- ETL pipeline execution engine, validator, and repository manager
 .SH SYNOPSIS
 .B flow
 .RI [ options ...]
 .SH DESCRIPTION
 .B flow
 (compiled from
-.BR go-flow )
+.BR flow-cli )
 is the primary executable in the ETL Madness Flow ecosystem.
-It executes XML-defined ETL and data workflow pipelines, runs preflight and schema/AST validations, starts an interactive local HTMX web server for visual pipeline authoring, transforms pipeline definitions via XSLT with auto-generated Mermaid workflow diagrams, and imports or exports pipelines, options profiles, and variable configurations across SQLite and external relational databases.
+It executes XML-defined ETL and data workflow pipelines, runs preflight and schema/AST validations, transforms pipeline definitions via XSLT with auto-generated Mermaid workflow diagrams, and imports or exports pipelines, options profiles, and variable configurations across supported databases.
 .PP
 For the complete XML pipeline language specification (elements, attributes, control flow, database pools, and task types), see
 .BR flow-pipeline (5).
@@ -168,32 +168,10 @@ Path to a detached digital signature file
 or
 .IR .p7s ).
 When omitted, companion files with matching basenames are checked automatically.
-.SS Visual Builder UI Options
-.TP
-.B \-builder
-Start the interactive local HTMX visual pipeline builder web server.
-.TP
-.BI \-builder-port " port"
-TCP port for the visual builder web server.
-Default
-.B 0
-selects an ephemeral dynamic port.
-Can also be configured via
-.B FLOW_BUILDER_PORT
-or
-.BR PORT .
-.TP
-.BI \-builder-db " path"
-SQLite database file path used for visual builder local project storage.
-Default:
-.IR flow_builder.db .
-.TP
-.B \-purge-db
-Purge all pipeline data from the SQLite visual builder database, re-initialize default records, and exit.
 .SS Repository Import & Export Options
 .TP
 .BI \-import-file " path|uri"
-Path or URI to a pipeline, options, or config XML file to import into the SQLite builder database or an external database specified by
+Path or URI to a pipeline, options, or config XML file to import into an external database specified by
 .BR \-dsn .
 .TP
 .BI \-import-name " name"
@@ -326,14 +304,6 @@ Secondary fallback symmetric passphrase if
 .B FLOW_SECURE_KEY
 is unset.
 .TP
-.B FLOW_BUILDER_PORT
-Default TCP port for the HTMX visual builder web server when
-.B \-builder-port
-is not passed.
-.TP
-.B PORT
-Generic fallback TCP port for the builder web server.
-.TP
 .B GOPATH
 Go workspace directory used by Yaegi to import packages in interpreted blocks.
 .TP
@@ -346,12 +316,12 @@ Captured for execution audit logs in
 .IR pipeline_runs .
 .SH FILES
 .TP
-.I /opt/flow/share/xsd/pipeline.xsd
+.I /opt/flow-cli/share/xsd/pipeline.xsd
 XML Schema Definition for
 .B <pipeline>
 files.
 .TP
-.I /opt/flow/share/xsd/options.xsd
+.I /opt/flow-cli/share/xsd/options.xsd
 XML Schema Definition for
 .B \-options
 CLI profile files.
@@ -375,7 +345,7 @@ Validate XSD schema and semantic AST without executing nodes:
 .PP
 .RS 4
 .nf
-flow \-file ./pipelines/etl.xml \-xsd /opt/flow/share/xsd/pipeline.xsd \-validate
+flow \-file ./pipelines/etl.xml \-xsd /opt/flow-cli/share/xsd/pipeline.xsd \-validate
 .fi
 .RE
 .PP
@@ -387,14 +357,6 @@ flow \\
   \-file "sql://sqlserver@db:1433?database=ETL#table=dbo.flow_pipeline_content&name=NIGHTLY_SYNC" \\
   \-public-key /etc/flow/release_pub.pem \\
   \-key-file /etc/flow/master.key
-.fi
-.RE
-.PP
-Start the local visual pipeline builder UI on port 8080:
-.PP
-.RS 4
-.nf
-flow \-builder \-builder-port 8080 \-builder-db ./builder_workspace.db
 .fi
 .RE
 .SH SEE ALSO

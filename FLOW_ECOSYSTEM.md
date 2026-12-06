@@ -82,7 +82,7 @@ flowchart TD
 
 ---
 
-### 2.2 `go-flow` — Standalone CLI Runner, Security Engine & Local Builder
+### 2.2 `go-flow` — Standalone CLI Runner & Security Engine
 **Location:** [`go-flow/`](https://github.com/etl-madness/go-flow) | **Module:** `github.com/etl-madness/go-flow`
 
 `go-flow` wraps the `flow` library into a production-ready single-binary CLI executable (`flow.exe` / `go-flow.exe`) and provides reusable sub-packages consumed by `go-flowAPI`.

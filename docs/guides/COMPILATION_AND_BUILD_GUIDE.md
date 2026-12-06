@@ -627,5 +627,5 @@ pwsh -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion'
 - [**Polyglot Scripting (`<script>`)**](../script.md)
 - [**Complete CLI Reference (`flow`, `crypto_tool`, `db_importer`)**](COMPLETE_CLI_OPTIONS_AND_ARGUMENTS.md)
 - [**Configuration & Execution Hierarchy**](CONFIG_HIERARCHY.md)
-- [**Security Order of Operations & Options**](SECURITY_ORDER_AND_OPTIONS.md)
+- [**Security Overview**](SECURITY_OVERVIEW.md)
 - [**Database-Backed XML Storage (`db_importer`)**](README_DATABASE_XML.md)

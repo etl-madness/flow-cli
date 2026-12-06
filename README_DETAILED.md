@@ -1,14 +1,18 @@
-# SSIS-like XML Script Execution Engine (go-flow)
+# Flow CLI: XML Script Execution Engine (v1.0.0)
 
-An enterprise-grade, XML-driven multi-database pipeline executor and ETL engine written in Go. This tool enables developers to define complex, high-performance data processing pipelines that seamlessly combine interpreted Go scripts (executed in-memory via Yaegi) and SQL queries across multiple heterogeneous database engines.
+flow-cli is the terminal-only command-line member of the Flow Ecosystem. It is an XML-driven, multi-database pipeline executor and ETL engine written in Go.
 
-With built-in support for environment-specific configuration overrides, strongly-typed variables, parallel execution, iterative looping, logical branching, and streaming cross-database ETL channels, this engine is optimized for robust, fail-fast, and memory-efficient data movements.
+flow-cli does not include the graphical interface or internal SQLite builder database in go-flow. flow-cli combines interpreted Go scripts, executed in memory through Yaegi, with SQL queries across multiple database engines.
+
+The engine supports environment-specific configuration overrides, typed variables, parallel execution, loops, logical branches, and streaming cross-database ETL operations.
+
+The complete setup, ecosystem product, build, schema, and package information is in [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 
 ---
 ## Comparison with SQL Server Integration Services (SSIS)
 
-| Feature / Capability | Go XML Pipeline Engine (`go-flow`) | SQL Server Integration Services (SSIS) |
+| Feature / Capability | Flow CLI (`flow-cli`) | SQL Server Integration Services (SSIS) |
 | :--- | :--- | :--- |
 | **Architecture & Footprint** | Lightweight, cross-platform compiled Go CLI binary. Zero server installation overhead. | Heavy, server-based ETL runtime (tied to Windows/SQL Server ecosystem and SSIS Catalog). |
 | **Interface / Authoring** | Code-first declarative XML configuration (`scripts.xml`) validated against XSD schemas. | Visual GUI drag-and-drop interface via Visual Studio / SSDT. |
@@ -115,7 +119,8 @@ The engine natively registers and supports multiple database drivers. You can co
 ## Installation & Prerequisites
 
 ### Prerequisites
-* **Go**: Version 1.20 or later.
+* **Go**: Version 1.27.
+* **Platform**: Windows, Linux, macOS, FreeBSD, or OpenBSD.
 * **xmllint**: (Optional) Installed and available in your system path to perform XSD schema validation.
 
 ### Getting Started
@@ -136,7 +141,7 @@ See the package-specific [**`github.com/etl-madness/flow`**](https://github.com/
 ```bash
 # Verify & clean dependencies
 go mod tidy
-go build -ldflags="-s -w" -trimpath -o flow.exe .
+CGO_ENABLED=0 go build -ldflags="-s -w" -trimpath -o flow-cli .
 ```
 ---
 
@@ -158,7 +163,7 @@ go build -ldflags="-s -w" -trimpath -o flow.exe .
 
 ```xml
 <flow_cli_options xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/go-flow/main/xsd/options.xsd">
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flow-cli/main/xsd/options.xsd">
 
     <!-- Your options configuration goes here -->
 </flow_cli_options>
@@ -225,13 +230,15 @@ You can then replace `go run main.go` with `./flow.exe` in the examples below.
 | `--gopath` | `os.Getenv("GOPATH")` | GOPATH directory for interpreter package imports. |
 | `--format` | `json` | Output format for pipeline results: `json`, `jsonpretty`, `text`, or `markdown`. |
 
+flow-cli does not include the visual builder or its SQLite draft repository. Author pipelines as XML files or load pipeline resources through the supported file, HTTP, HTTPS, or SQL URI mechanisms.
+
 > See [docs/flow_command_source_examples.md](docs/flow_command_source_examples.md) for concrete examples using local file, HTTP, and SQL DSN sources with `flow.exe`.
 
 ---
 
 ## Generating Pipeline Documentation (XSLT)
 
-`go-flow` includes built-in XSLT transformation capabilities that automatically convert XML pipeline files into clean, comprehensive technical documentation complete with interactive execution flowcharts.
+`flow-cli` includes built-in XSLT transformation capabilities that convert XML pipeline files into technical documentation with execution flowcharts.
 
 ### Supported Output Formats
 
@@ -533,7 +540,7 @@ Implements concurrent task processing with thread-pool size constraints.
 ### 5. MSSQL Bulk Copy (`mssql_trunc_copy_table.xml`)
 
 In comparison to an SSIS package executing the same truncate and dataflow, the SSIS package with equivalent functionality processed truncate and bulk copy of 12151 rows in 00:00:04.500.
-The example script below run via `go-flow` executed in 821.5704ms. Your mileage will vary based on network latency, database engine, and hardware.
+The example script below runs through `flow-cli` in 821.5704ms. Execution time depends on network latency, database engine, and hardware.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>

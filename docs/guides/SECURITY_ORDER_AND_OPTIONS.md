@@ -1,6 +1,8 @@
-# Security Architecture: Cryptographic Order of Operations & Options Guide
+# Flow CLI Security Architecture: Cryptographic Order of Operations & Options Guide
 
-This document details the exact **order of operations** for combining digital signatures and encryption in `go-flow`, explains the cryptographic design rationale, and provides a complete reference for all security options and CLI flags across `flow.exe`, `crypto_tool`, `db_importer`, and XML configuration files.
+`flow-cli` v1.0.0 is the terminal-only command-line member of the Flow Ecosystem.
+
+This document details the exact **order of operations** for combining digital signatures and encryption in `flow-cli`. It explains the cryptographic design rationale and provides a complete reference for all security options and CLI flags across `flow-cli`, `flow-cli.exe`, `crypto_tool`, `db_importer`, and XML configuration files.
 
 ---
 
@@ -20,16 +22,16 @@ flowchart TD
         direction TB
         A1["Plaintext XML"] -->|"1. AES-256-GCM"| A2["FLOWENC Ciphertext"]
         A2 -->|"2. Sign Outer"| A3["FLOWSIGNED Package"]
-        A3 -->|"3. flow.exe: Verify Sig First"| A4["Verified Ciphertext"]
-        A4 -->|"4. flow.exe: Decrypt Second"| A5["Verified AST Execution"]
+        A3 -->|"3. flow-cli: Verify Sig First"| A4["Verified Ciphertext"]
+        A4 -->|"4. flow-cli: Decrypt Second"| A5["Verified AST Execution"]
     end
 
     subgraph SignThenEncrypt["Workflow B: Sign-then-Encrypt (Confidential Signer)"]
         direction TB
         B1["Plaintext XML"] -->|"1. Sign Plaintext"| B2["FLOWSIGNED Envelope"]
         B2 -->|"2. AES-256-GCM"| B3["FLOWENC Package"]
-        B3 -->|"3. flow.exe: Decrypt First"| B4["Decrypted FLOWSIGNED"]
-        B4 -->|"4. flow.exe: Verify Sig Second"| B5["Verified AST Execution"]
+        B3 -->|"3. flow-cli: Decrypt First"| B4["Decrypted FLOWSIGNED"]
+        B4 -->|"4. flow-cli: Verify Sig Second"| B5["Verified AST Execution"]
     end
 ```
 
@@ -61,7 +63,7 @@ flowchart LR
    ```
    *Result:* Wraps the ciphertext into `FLOWSIGNED:v1:OPENSSL-RSA-SHA256:<base64-signature>:<base64-FLOWENC-ciphertext>`.
 
-#### Runtime Execution Flow (`flow.exe`):
+#### Runtime Execution Flow (`flow-cli` or `flow-cli.exe`):
 
 ```mermaid
 flowchart TD
@@ -85,7 +87,7 @@ flowchart TD
 
 *Command to execute:*
 ```bash
-flow.exe -file pipeline.xml.signed -public-key pub.pem -secure-key "SecretPassphrase"
+flow-cli -file pipeline.xml.signed -public-key pub.pem -secure-key "SecretPassphrase"
 ```
 
 ---
@@ -112,7 +114,7 @@ flowchart LR
    crypto_tool -action encrypt -in pipeline.xml.signed -out pipeline.xml.enc -secure-key "SecretPassphrase"
    ```
 
-#### Runtime Execution Flow (`flow.exe`):
+#### Runtime Execution Flow (`flow-cli` or `flow-cli.exe`):
 
 ```mermaid
 flowchart TD
@@ -139,7 +141,7 @@ flowchart TD
 
 *Command to execute:*
 ```bash
-flow.exe -file pipeline.xml.enc -secure-key "SecretPassphrase" -public-key pub.pem
+flow-cli -file pipeline.xml.enc -secure-key "SecretPassphrase" -public-key pub.pem
 ```
 
 ---
@@ -173,21 +175,21 @@ flowchart TD
   ```
 
 * **Execute with Companion Auto-Detection:**
-  `flow.exe` automatically looks for `pipeline.xml.sig`, `pipeline.xml.asc`, or `pipeline.xml.p7s` when `-public-key` or `-cert` is specified:
+  `flow-cli` or `flow-cli.exe` automatically looks for `pipeline.xml.sig`, `pipeline.xml.asc`, or `pipeline.xml.p7s` when `-public-key` or `-cert` is specified:
   ```bash
-  flow.exe -file pipeline.xml -public-key pub.pem
+  flow-cli -file pipeline.xml -public-key pub.pem
   ```
 
 * **Execute with Explicit Signature Path:**
   ```bash
-  flow.exe -file pipeline.xml -signature /path/to/custom_signature.sig -public-key pub.pem
+  flow-cli -file pipeline.xml -signature /path/to/custom_signature.sig -public-key pub.pem
   ```
 
 ---
 
 ## 3. Comprehensive Options & Flags Matrix
 
-### Runtime Engine: `flow.exe`
+### Runtime Engine: `flow-cli` or `flow-cli.exe`
 
 | CLI Flag | Type | Default | Description |
 | :--- | :---: | :---: | :--- |
@@ -276,7 +278,7 @@ You can define security options inside XML options profiles conforming to [`../x
 
 ## 4. Key & Secret Precedence Hierarchy
 
-When multiple sources provide keys, `flow.exe` and `crypto_tool` resolve them strictly in the following order:
+When multiple sources provide keys, `flow-cli`, `flow-cli.exe`, and `crypto_tool` resolve them strictly in the following order:
 
 ```mermaid
 flowchart TD
@@ -321,7 +323,7 @@ crypto_tool -action sign -in pipeline.xml.enc -out pipeline.xml.signed -private-
 
 # 4. Deploy pipeline.xml.signed to production servers. Run with:
 export FLOW_SECURE_KEY="$KEY"
-flow.exe -file pipeline.xml.signed -public-key release_pub.pem
+flow-cli -file pipeline.xml.signed -public-key release_pub.pem
 ```
 
 ---
@@ -338,7 +340,7 @@ crypto_tool -action sign \
   -sig-type pkcs7
 
 # 2. Execute on Windows, Linux, macOS, or FreeBSD (pure Go parses PKCS#7 ASN.1 structure)
-flow.exe -file scripts.xml -cert signer_cert.pem
+flow-cli -file scripts.xml -cert signer_cert.pem
 ```
 
 ---
@@ -346,7 +348,7 @@ flow.exe -file scripts.xml -cert signer_cert.pem
 ### Recipe 3: Executing a Signed & Encrypted Pipeline from SQL Server
 
 ```bash
-flow.exe \
+flow-cli \
   -file "sql://sqlserver@localhost:1433?database=ETL#table=dbo.flow_pipeline_content&name=NightlyBillingJob" \
   -public-key release_pub.pem \
   -secure-key "$KEY"

@@ -145,7 +145,7 @@ switch ($Target) {
         Build-GoBinaries -GoOS "linux" -GoArch $Arch -OutDir $binDir
 
         $env:REPO_ROOT = $RepoRoot
-        $env:PKG_NAME = "go-flow"
+        $env:PKG_NAME = "flow-cli"
         $env:STAGE_BIN_DIR = $binDir
         $env:STAGE_DOC_DIR = $DocStage
         $env:NFPM_ARCH = $Arch
@@ -153,15 +153,15 @@ switch ($Target) {
 
         if ($packager -eq "deb") {
             $env:FLOW_VERSION = $Version
-            $outFile = Join-Path $DistDir "go-flow_${Version}-${Release}_${Arch}.deb"
+            $outFile = Join-Path $DistDir "flow-cli_${Version}-${Release}_${Arch}.deb"
         } elseif ($packager -eq "rpm") {
             $env:FLOW_VERSION = ($Version -replace '-', '~')
             $rpmArch = if ($Arch -eq "amd64") { "x86_64" } else { "aarch64" }
-            $outFile = Join-Path $DistDir "go-flow-$($env:FLOW_VERSION)-${Release}.${rpmArch}.rpm"
+            $outFile = Join-Path $DistDir "flow-cli-$($env:FLOW_VERSION)-${Release}.${rpmArch}.rpm"
         } else {
             $env:FLOW_VERSION = ($Version -replace '-', '_')
             $archCpu = if ($Arch -eq "amd64") { "x86_64" } else { "aarch64" }
-            $outFile = Join-Path $DistDir "go-flow-$($env:FLOW_VERSION)-${Release}-${archCpu}.pkg.tar.zst"
+            $outFile = Join-Path $DistDir "flow-cli-$($env:FLOW_VERSION)-${Release}-${archCpu}.pkg.tar.zst"
         }
 
         nfpm package --config (Join-Path $PackagingDir "nfpm.yaml") --packager $packager --target $outFile

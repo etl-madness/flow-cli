@@ -7,7 +7,7 @@ File: dir,	Node: Top	This is the top of the INFO tree
 * Menu:
 
 Data Processing and Utilities
-* flow: (flow)Invoking flow.            ETL pipeline engine, validator, and visual builder.
+* flow: (flow)Invoking flow.            ETL pipeline engine, validator, and repository CLI.
 * crypto_tool: (flow)Invoking crypto_tool.  AES-256-GCM encryption, signing, and keygen tool.
 * db_importer: (flow)Invoking db_importer.  SQL Server XML repository importer and exporter.
 * flow-pipeline: (flow)Pipeline XML Reference.  Flow XML pipeline specification.

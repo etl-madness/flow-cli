@@ -74,7 +74,6 @@ Uses an options file to standardize the output format, port, and even the defaul
 ```xml
 <flow_cli_options>
     <option name="format" value="jsonpretty" />
-    <option name="builder-port" value="9000" />
     <option name="config" value="dev_config.xml" />
 </flow_cli_options>
 ```

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Builds a macOS Installer (.pkg) package for ETL Madness Flow.
 # Installs binaries (flow, crypto_tool, db_importer), man pages, GNU Info
-# manual, XSD schemas, and license under /opt/flow, plus path_helper drop-ins
-# in /private/etc/paths.d/go-flow and /private/etc/manpaths.d/go-flow.
+# manual, XSD schemas, and license under /opt/flow-cli, plus path_helper drop-ins
+# in /private/etc/paths.d/flow-cli and /private/etc/manpaths.d/flow-cli.
 # Supports GOARCH=arm64, GOARCH=amd64, or GOARCH=universal (via lipo).
 # Does NOT install any LaunchDaemon or LaunchAgent service.
 
@@ -46,18 +46,18 @@ esac
 WORK_DIR="${BUILD_ROOT}/macos-${PKG_ARCH}"
 PAYLOAD_DIR="${WORK_DIR}/payload"
 DOC_TMP="${WORK_DIR}/docs"
-COMPONENT_PKG="${WORK_DIR}/go-flow-component.pkg"
+COMPONENT_PKG="${WORK_DIR}/flow-cli-component.pkg"
 DIST_XML="${WORK_DIR}/Distribution.xml"
 OUT_PKG="${DIST_DIR}/${PKG_NAME}-${FLOW_VERSION}-darwin-${PKG_ARCH}.pkg"
 
 rm -rf "$WORK_DIR"
 mkdir -p \
-    "${PAYLOAD_DIR}/opt/flow/bin" \
-    "${PAYLOAD_DIR}/opt/flow/share/man/man1" \
-    "${PAYLOAD_DIR}/opt/flow/share/man/man5" \
-    "${PAYLOAD_DIR}/opt/flow/share/info" \
-    "${PAYLOAD_DIR}/opt/flow/share/xsd" \
-    "${PAYLOAD_DIR}/opt/flow/share/licenses" \
+    "${PAYLOAD_DIR}/opt/flow-cli/bin" \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/man/man1" \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/man/man5" \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/info" \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/xsd" \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/licenses" \
     "${PAYLOAD_DIR}/private/etc/paths.d" \
     "${PAYLOAD_DIR}/private/etc/manpaths.d" \
     "$DIST_DIR"
@@ -69,35 +69,35 @@ if [ "$GOARCH_TARGET" = "universal" ]; then
         lipo -create \
             "${WORK_DIR}/bin-amd64/${bin_name}" \
             "${WORK_DIR}/bin-arm64/${bin_name}" \
-            -output "${PAYLOAD_DIR}/opt/flow/bin/${bin_name}"
-        chmod 0755 "${PAYLOAD_DIR}/opt/flow/bin/${bin_name}"
+            -output "${PAYLOAD_DIR}/opt/flow-cli/bin/${bin_name}"
+        chmod 0755 "${PAYLOAD_DIR}/opt/flow-cli/bin/${bin_name}"
     done
 else
-    compile_flow_binaries "darwin" "$GOARCH_TARGET" "${PAYLOAD_DIR}/opt/flow/bin"
+    compile_flow_binaries "darwin" "$GOARCH_TARGET" "${PAYLOAD_DIR}/opt/flow-cli/bin"
 fi
 
 stage_compressed_docs "$DOC_TMP"
 
-cp "${DOC_TMP}/man1/"*.1.gz "${PAYLOAD_DIR}/opt/flow/share/man/man1/"
-cp "${DOC_TMP}/man5/"*.5.gz "${PAYLOAD_DIR}/opt/flow/share/man/man5/"
-cp "${DOC_TMP}/info/flow.info.gz" "${PAYLOAD_DIR}/opt/flow/share/info/flow.info.gz"
-cp "${DOC_TMP}/info/dir" "${PAYLOAD_DIR}/opt/flow/share/info/dir"
-cp "${REPO_ROOT}/xsd/pipeline.xsd" "${PAYLOAD_DIR}/opt/flow/share/xsd/pipeline.xsd"
-cp "${REPO_ROOT}/xsd/options.xsd" "${PAYLOAD_DIR}/opt/flow/share/xsd/options.xsd"
-cp "${REPO_ROOT}/LICENSE" "${PAYLOAD_DIR}/opt/flow/share/licenses/LICENSE"
+cp "${DOC_TMP}/man1/"*.1.gz "${PAYLOAD_DIR}/opt/flow-cli/share/man/man1/"
+cp "${DOC_TMP}/man5/"*.5.gz "${PAYLOAD_DIR}/opt/flow-cli/share/man/man5/"
+cp "${DOC_TMP}/info/flow.info.gz" "${PAYLOAD_DIR}/opt/flow-cli/share/info/flow.info.gz"
+cp "${DOC_TMP}/info/dir" "${PAYLOAD_DIR}/opt/flow-cli/share/info/dir"
+cp "${REPO_ROOT}/xsd/pipeline.xsd" "${PAYLOAD_DIR}/opt/flow-cli/share/xsd/pipeline.xsd"
+cp "${REPO_ROOT}/xsd/options.xsd" "${PAYLOAD_DIR}/opt/flow-cli/share/xsd/options.xsd"
+cp "${REPO_ROOT}/LICENSE" "${PAYLOAD_DIR}/opt/flow-cli/share/licenses/LICENSE"
 
-printf '/opt/flow/bin\n' > "${PAYLOAD_DIR}/private/etc/paths.d/go-flow"
-printf '/opt/flow/share/man\n' > "${PAYLOAD_DIR}/private/etc/manpaths.d/go-flow"
+printf '/opt/flow-cli/bin\n' > "${PAYLOAD_DIR}/private/etc/paths.d/flow-cli"
+printf '/opt/flow-cli/share/man\n' > "${PAYLOAD_DIR}/private/etc/manpaths.d/flow-cli"
 
 chmod 0644 \
-    "${PAYLOAD_DIR}/opt/flow/share/man/man1/"*.1.gz \
-    "${PAYLOAD_DIR}/opt/flow/share/man/man5/"*.5.gz \
-    "${PAYLOAD_DIR}/opt/flow/share/info/flow.info.gz" \
-    "${PAYLOAD_DIR}/opt/flow/share/info/dir" \
-    "${PAYLOAD_DIR}/opt/flow/share/xsd/"*.xsd \
-    "${PAYLOAD_DIR}/opt/flow/share/licenses/LICENSE" \
-    "${PAYLOAD_DIR}/private/etc/paths.d/go-flow" \
-    "${PAYLOAD_DIR}/private/etc/manpaths.d/go-flow"
+    "${PAYLOAD_DIR}/opt/flow-cli/share/man/man1/"*.1.gz \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/man/man5/"*.5.gz \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/info/flow.info.gz" \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/info/dir" \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/xsd/"*.xsd \
+    "${PAYLOAD_DIR}/opt/flow-cli/share/licenses/LICENSE" \
+    "${PAYLOAD_DIR}/private/etc/paths.d/flow-cli" \
+    "${PAYLOAD_DIR}/private/etc/manpaths.d/flow-cli"
 
 sed \
     -e "s/__VERSION__/${FLOW_VERSION}/g" \
@@ -107,7 +107,7 @@ sed \
 log_info "Building macOS component package..."
 pkgbuild \
     --root "$PAYLOAD_DIR" \
-    --identifier "com.etlmadness.go-flow" \
+    --identifier "com.etlmadness.flow-cli" \
     --version "$FLOW_VERSION" \
     --install-location "/" \
     "$COMPONENT_PKG"

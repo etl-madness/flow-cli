@@ -12,7 +12,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 FLOW_VERSION=$(resolve_version)
 GOARCH_TARGET=$(normalize_goarch "${GOARCH:-${1:-amd64}}")
 WIN_FORMAT="${WIN_FORMAT:-all}"
-RELEASE_BASE_URL="${RELEASE_BASE_URL:-https://github.com/etl-madness/go-flow/releases/download/v${FLOW_VERSION}}"
+RELEASE_BASE_URL="${RELEASE_BASE_URL:-https://github.com/etl-madness/flow-cli/releases/download/v${FLOW_VERSION}}"
 RELEASE_BASE_URL="${RELEASE_BASE_URL%/}"
 UPGRADE_CODE="{8D4A7E29-6C3F-4B18-9E52-3F71C0A8E412}"
 
@@ -47,7 +47,7 @@ sha256_upper() {
 }
 
 deterministic_product_code() {
-    seed_hex=$(printf 'ETLMadness.GoFlow.MSI:%s:%s' "$FLOW_VERSION" "$GOARCH_TARGET" | {
+    seed_hex=$(printf 'ETLMadness.FlowCLI.MSI:%s:%s' "$FLOW_VERSION" "$GOARCH_TARGET" | {
         if command -v sha256sum >/dev/null 2>&1; then
             sha256sum | awk '{print toupper($1)}'
         elif command -v shasum >/dev/null 2>&1; then
@@ -111,7 +111,7 @@ INSTALLERS_TMP="${WORK_DIR}/installers.yaml.part"
 : > "$INSTALLERS_TMP"
 
 if [ "$WIN_FORMAT" = "all" ] || [ "$WIN_FORMAT" = "zip" ]; then
-    ZIP_NAME="go-flow-${FLOW_VERSION}-windows-${GOARCH_TARGET}.zip"
+    ZIP_NAME="flow-cli-${FLOW_VERSION}-windows-${GOARCH_TARGET}.zip"
     OUT_ZIP="${DIST_DIR}/${ZIP_NAME}"
     rm -f "$OUT_ZIP"
     log_info "Creating portable Windows archive: ${OUT_ZIP}"
@@ -150,7 +150,7 @@ EOF
 fi
 
 if [ "$WIN_FORMAT" = "all" ] || [ "$WIN_FORMAT" = "msi" ]; then
-    MSI_NAME="go-flow-${FLOW_VERSION}-windows-${GOARCH_TARGET}.msi"
+    MSI_NAME="flow-cli-${FLOW_VERSION}-windows-${GOARCH_TARGET}.msi"
     OUT_MSI="${DIST_DIR}/${MSI_NAME}"
     PRODUCT_CODE=$(deterministic_product_code)
     MSI_BUILT=0
@@ -198,39 +198,39 @@ EOF
     fi
 fi
 
-WINGET_DIR="${DIST_DIR}/winget/e/ETLMadness/GoFlow/${FLOW_VERSION}"
+WINGET_DIR="${DIST_DIR}/winget/e/ETLMadness/FlowCLI/${FLOW_VERSION}"
 mkdir -p "$WINGET_DIR"
 
-cat > "${WINGET_DIR}/ETLMadness.GoFlow.yaml" <<EOF
+cat > "${WINGET_DIR}/ETLMadness.FlowCLI.yaml" <<EOF
 # yaml-language-server: \$schema=https://aka.ms/winget-manifest.version.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.GoFlow
+PackageIdentifier: ETLMadness.FlowCLI
 PackageVersion: ${FLOW_VERSION}
 DefaultLocale: en-US
 ManifestType: version
 ManifestVersion: 1.6.0
 EOF
 
-cat > "${WINGET_DIR}/ETLMadness.GoFlow.locale.en-US.yaml" <<EOF
+cat > "${WINGET_DIR}/ETLMadness.FlowCLI.locale.en-US.yaml" <<EOF
 # yaml-language-server: \$schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.GoFlow
+PackageIdentifier: ETLMadness.FlowCLI
 PackageVersion: ${FLOW_VERSION}
 PackageLocale: en-US
 Publisher: ETL Madness
 PublisherUrl: https://github.com/etl-madness
-PublisherSupportUrl: https://github.com/etl-madness/go-flow/issues
+PublisherSupportUrl: https://github.com/etl-madness/flow-cli/issues
 PackageName: ETL Madness Flow
-PackageUrl: https://github.com/etl-madness/go-flow
+PackageUrl: https://github.com/etl-madness/flow-cli
 License: MIT
-LicenseUrl: https://github.com/etl-madness/go-flow/blob/main/LICENSE
+LicenseUrl: https://github.com/etl-madness/flow-cli/blob/main/LICENSE
 ShortDescription: Lightweight XML-driven ETL pipeline engine, crypto_tool, and db_importer.
 Description: >-
   ETL Madness Flow is a zero-dependency Go ETL execution engine and workflow orchestrator
-  comprising flow (core pipeline runner, validator, and HTMX visual builder),
+  comprising flow (core pipeline runner and validator),
   crypto_tool (AES-256-GCM encryption and OpenSSL/OpenPGP/PKCS#7 digital signatures),
   and db_importer (SQL Server XML repository importer and exporter).
-Moniker: go-flow
+Moniker: flow-cli
 Tags:
   - cli
   - database
@@ -249,7 +249,7 @@ EOF
     cat <<EOF
 # yaml-language-server: \$schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.GoFlow
+PackageIdentifier: ETLMadness.FlowCLI
 PackageVersion: ${FLOW_VERSION}
 Commands:
   - flow
@@ -262,6 +262,6 @@ EOF
 ManifestType: installer
 ManifestVersion: 1.6.0
 EOF
-} > "${WINGET_DIR}/ETLMadness.GoFlow.installer.yaml"
+} > "${WINGET_DIR}/ETLMadness.FlowCLI.installer.yaml"
 
 log_info "Generated WinGet manifests in: ${WINGET_DIR}"

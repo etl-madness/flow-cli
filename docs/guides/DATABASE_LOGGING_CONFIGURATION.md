@@ -280,7 +280,7 @@ CREATE TABLE pipeline_events (
 
 By default, `go-flow` does **not** persist node execution output to the `pipeline_events` table (`-node-output` is `false`).
 
-When enabled via the `-node-output` command-line flag, `<node-output>true</node-output>` in an options XML file, or the **Log Node Output to DB (`-node-output`)** checkbox in the Visual Builder Runner tab:
+When enabled via the `-node-output` command-line flag or `<node-output>true</node-output>` in an options XML file:
 - If `log_db` is configured and the `pipeline_events` table contains a `node_output` column, `go-flow` records each node's execution output (`ScriptResult.ResultsString`) into `pipeline_events.node_output` on `'node.finished'` event rows.
 - Sensitive key-value patterns (`password`, `pwd`, `token`, `secret`, `authorization`) are automatically redacted (`[REDACTED]`) before writing to the database.
 - Oversized node outputs are UTF-8 safely truncated at 64 KB (`65536` bytes, or the detected database column length if narrower) with a `\n...[TRUNCATED]` suffix so database `UPDATE` statements and UI payloads never fail due to size.

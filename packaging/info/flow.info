@@ -7,7 +7,7 @@ Copyright (C) 2026 ETL Madness.  Licensed under the MIT License.
 
 INFO-DIR-SECTION Data Processing and Utilities
 START-INFO-DIR-ENTRY
-* flow: (flow)Invoking flow.            ETL pipeline engine, validator, and visual builder.
+* flow: (flow)Invoking flow.            ETL pipeline engine, validator, and repository CLI.
 * crypto_tool: (flow)Invoking crypto_tool.  AES-256-GCM encryption, signing, and keygen tool.
 * db_importer: (flow)Invoking db_importer.  SQL Server XML repository importer and exporter.
 * flow-pipeline: (flow)Pipeline XML Reference.  Flow XML pipeline specification.
@@ -25,7 +25,7 @@ workflow specification.
 * Menu:
 
 * Architecture and Standards::  Ecosystem overview, secret precedence, URIs, and exit codes.
-* Invoking flow::               Core pipeline engine, validator, builder UI, and repository CLI.
+* Invoking flow::               Core pipeline engine, validator, and repository CLI.
 * Invoking crypto_tool::        Encryption, digital signatures, and keypair generation.
 * Invoking db_importer::        SQL Server XML repository import and export utility.
 * Enterprise Recipes::          End-to-end encrypt-then-sign and options profile workflows.
@@ -39,7 +39,7 @@ File: flow.info,  Node: Architecture and Standards,  Next: Invoking flow,  Prev:
 The ETL Madness Flow ecosystem consists of three command-line utilities:
 
   1. 'flow': Primary pipeline execution engine, preflight validator,
-     XML/AST schema verifier, HTMX visual builder web server,
+     XML/AST schema verifier,
      XSLT/Mermaid transformer, and database import/export manager.
 
   2. 'crypto_tool': Standalone cryptographic utility for AES-256-GCM
@@ -190,24 +190,8 @@ Synopsis:
      Companion files with matching basenames are checked automatically
      when omitted.
 
-'-builder'
-     Start the local HTMX visual pipeline builder web server.
-
-'-builder-port PORT'
-     TCP port for the builder web server (default '0' selects an
-     ephemeral port; falls back to 'FLOW_BUILDER_PORT' or 'PORT').
-
-'-builder-db PATH'
-     SQLite database path for visual builder local storage.  Default:
-     'flow_builder.db'.
-
-'-purge-db'
-     Purge all data from the SQLite visual builder database,
-     re-initialize defaults, and exit.
-
 '-import-file PATH|URI'
-     Import a pipeline, options, or config XML file into the SQLite
-     builder DB or external DB ('-dsn').
+     Import a pipeline, options, or config XML file into an external DB ('-dsn').
 
 '-import-name NAME'
      Custom record name for '-import-file' (defaults to file basename).
@@ -235,7 +219,6 @@ Synopsis:
 ================================
 
    * 'FLOW_SECURE_KEY', 'SECURE_KEY': Symmetric passphrase.
-   * 'FLOW_BUILDER_PORT', 'PORT': Default TCP port for '-builder'.
    * 'GOPATH': Go workspace directory for Yaegi package imports.
    * 'USER' / 'USERNAME', 'HOSTNAME' / 'COMPUTERNAME': Captured in
      'pipeline_runs' audit logs.

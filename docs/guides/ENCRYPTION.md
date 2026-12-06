@@ -2,7 +2,7 @@
 
 Flow provides native, cross-platform AES-256-GCM encryption and decryption across **Windows**, **Linux**, **macOS**, and **FreeBSD** with zero external runtime dependencies.
 
-This system allows you to protect sensitive pipeline configurations, connection strings, credentials, and XML option files both at rest in the filesystem and inside database repositories (`dbo.flow_pipeline_content`, `dbo.flow_options_content`, `dbo.flow_config_content`, or SQLite builder databases).
+This system allows you to protect sensitive pipeline configurations, connection strings, credentials, and XML option files both at rest in the filesystem and inside database repositories (`dbo.flow_pipeline_content`, `dbo.flow_options_content`, `dbo.flow_config_content`).
 
 ---
 

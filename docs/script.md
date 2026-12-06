@@ -13,7 +13,7 @@ The `<script>` node accepts the following attributes:
 | Attribute | XML Schema Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `xs:string` | Auto (`script_N`) | Unique step identifier used for logging, telemetry, and execution flow tracking. |
-| `language` / `lang` | `xs:string` | `powershell` (in Builder) | The script engine or interpreter runtime (`go`, `lua`, `powershell`, `pwsh`, `bash`, `sh`, `cmd`, `git-bash`, `zsh`, `csx`, `sql`). |
+| `language` / `lang` | `xs:string` | `powershell` | The script engine or interpreter runtime (`go`, `lua`, `powershell`, `pwsh`, `bash`, `sh`, `cmd`, `git-bash`, `zsh`, `csx`, `sql`). |
 | `file_path` / `file` / `path` | `xs:string` | *None* | Path to an external script file on disk (supports `{{Var}}` interpolation and UTF-8 / UTF-16 BOM auto-detection). |
 | `output_variable` | `xs:string` | *None* | Pipeline variable name that receives the captured standard output (`stdout` / `print(...)`) of the script. |
 | `input_variable` | `xs:string` | *None* | Name of an existing pipeline variable containing the script code to execute. When specified, overrides the XML body content. |

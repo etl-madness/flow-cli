@@ -1,4 +1,4 @@
-module github.com/etl-madness/go-flow
+module github.com/etl-madness/flow-cli
 
 go 1.27
 
