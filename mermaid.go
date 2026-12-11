@@ -66,6 +66,8 @@ type DiagramNode struct {
 	Queue          string        `xml:"queue,attr"`
 	Key            string        `xml:"key,attr"`
 	JobName        string        `xml:"job_name,attr"`
+	Operation      string        `xml:"operation,attr"`
+	Topic          string        `xml:"topic,attr"`
 	Children       []DiagramNode `xml:",any"`
 	Then           *DiagramBlock `xml:"then"`
 	Else           *DiagramBlock `xml:"else"`
@@ -267,6 +269,25 @@ func (g *MermaidGenerator) ProcessNode(node DiagramNode) (string, string) {
 		}
 		if node.Queue != "" {
 			label += fmt.Sprintf("<br/>queue: %s", node.Queue)
+		}
+		g.builder.WriteString(fmt.Sprintf("    %s[\"%s\"]\n", id, label))
+		return id, id
+
+	case "kafka":
+		id := node.ID
+		if id == "" {
+			id = g.nextID("kafka")
+		}
+		operation := strings.ToUpper(strings.TrimSpace(node.Operation))
+		if operation == "" {
+			operation = "READ/WRITE"
+		}
+		label := fmt.Sprintf("%s<br/>(KAFKA %s)", id, operation)
+		if node.Topic != "" {
+			label += fmt.Sprintf("<br/>topic: %s", node.Topic)
+		}
+		if node.DB != "" {
+			label += fmt.Sprintf("<br/>db: %s", node.DB)
 		}
 		g.builder.WriteString(fmt.Sprintf("    %s[\"%s\"]\n", id, label))
 		return id, id

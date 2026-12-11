@@ -44,6 +44,8 @@ flow-cli does not include a built-in graphical interface or the SQLite builder d
 
 * **Relational & Key-Value Stores:** Connect to PostgreSQL, Microsoft SQL Server, MySQL, SQLite, Oracle, and Key-Value stores out of the box.
 
+* **Kafka Messaging:** Use `<kafka>` nodes to read bounded topic batches or publish JSON-variable or SQL-backed messages with TLS and SASL support. See [docs/kafka.md](docs/kafka.md).
+
 
 * **Dynamic Parameter Translation:** Automatically translates SQL query placeholders across database dialects (`$1` for Postgres, `@p1` for MSSQL, `:1` for Oracle, `?` for MySQL/SQLite/KV).
 

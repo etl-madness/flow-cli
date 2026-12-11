@@ -527,6 +527,41 @@ Notes:
 - Supply one XML source (`file` or `var`), one XPath expression, and `output_variable`.
 - Extracted output is stored in `output_variable` and in `LAST_OUTPUT`.
 
+#### `<kafka>`
+
+The `<kafka>` element reads a bounded message batch or publishes messages to a Kafka topic.
+
+| Attribute / field | Mandatory | Description |
+| --- | --- | --- |
+| `id` | No | Unique node identifier. |
+| `operation` | Yes | `read` or `write`. |
+| `brokers` | Yes | Comma-separated `host:port` bootstrap addresses. |
+| `topic` | Yes | Kafka topic name. |
+| `group` | Read only | Consumer group name. |
+| `start_offset` | No | `earliest` (default) or `latest`. |
+| `output_variable` | Read destination | Stores read messages as a JSON array. |
+| `input_variable` | Write source | Supplies messages from a JSON array variable. |
+| `db` | Conditional | Registered database for database read or write. |
+| `target_table` | Database read | Existing destination table. |
+| `timeout` | No | Positive Go duration. Default: `30s`. |
+| `max_messages` | No | Maximum messages per execution. Default: `100`; maximum: `10,000`. |
+| `max_message_bytes` | No | Maximum accounted message size. |
+| `max_batch_bytes` | No | Maximum accounted batch size. Maximum: `64 MiB`. |
+| `tls` | No | Enables TLS certificate verification. |
+| `tls_ca_file` | No | Optional PEM CA bundle. |
+| `tls_cert_file` / `tls_key_file` | No | Optional client certificate pair. |
+| `tls_server_name` | No | TLS server-name override. |
+| `sasl_mechanism` | No | `PLAIN`, `SCRAM-SHA-256`, or `SCRAM-SHA-512`; requires TLS. |
+| `sasl_username` / `sasl_password` | Conditional | SASL credentials. |
+| `SELECT` body | Database write | Returns `key`, `value`, `headers`, and `timestamp` columns. |
+
+Notes:
+- A read must choose exactly one destination: `output_variable`, or `db` plus `target_table`.
+- A write must choose exactly one source: `input_variable`, or `db` plus a `SELECT` body.
+- Keys, values, and header values are base64-encoded in variable JSON.
+- Broker, topic, group, table, TLS file, and SASL string attributes support `{{VariableName}}` interpolation.
+- See [Kafka node reference](../../kafka.md) and the runnable examples under [docs/examples/kafka](../examples/kafka/).
+
 #### `<http_client>`
 
 The `<http_client>` element sends an HTTP request and can store its response body and status code in pipeline variables.

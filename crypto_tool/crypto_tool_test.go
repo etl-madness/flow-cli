@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"flag"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -10,6 +11,15 @@ import (
 
 	"github.com/etl-madness/flow/flowcrypto"
 )
+
+func TestCryptoToolMainVersion(t *testing.T) {
+	oldFlags, oldArgs := flag.CommandLine, os.Args
+	t.Cleanup(func() { flag.CommandLine, os.Args = oldFlags, oldArgs })
+	flag.CommandLine = flag.NewFlagSet("crypto_tool", flag.ContinueOnError)
+	os.Args = []string{"crypto_tool", "-version"}
+
+	main()
+}
 
 func TestResolveSecureKeyPrecedence(t *testing.T) {
 	os.Setenv("FLOW_SECURE_KEY", "EnvFlowKey")
