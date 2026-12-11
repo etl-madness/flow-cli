@@ -1,10 +1,20 @@
 package main
 
 import (
+	"flag"
 	"os"
 	"strings"
 	"testing"
 )
+
+func TestDBImporterMainVersion(t *testing.T) {
+	oldFlags, oldArgs := flag.CommandLine, os.Args
+	t.Cleanup(func() { flag.CommandLine, os.Args = oldFlags, oldArgs })
+	flag.CommandLine = flag.NewFlagSet("db_importer", flag.ContinueOnError)
+	os.Args = []string{"db_importer", "-version"}
+
+	main()
+}
 
 func TestResolveImportTarget(t *testing.T) {
 	tests := []struct {

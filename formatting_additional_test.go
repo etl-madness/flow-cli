@@ -21,6 +21,7 @@ func TestNodeIdentityForKinds(t *testing.T) {
 		{flow.NodeExcelWrite, "excel_write"}, {flow.NodeXMLXPath, "xml_xpath"}, {flow.NodeJSONPath, "json_path"},
 		{flow.NodeYAMLPath, "yaml_path"}, {flow.NodeGroup, "group"}, {flow.NodeParallel, "parallel"},
 		{flow.NodeIf, "if"}, {flow.NodeForEach, "foreach"}, {flow.NodeWhile, "while"},
+		{flow.NodeKafka, "kafka"},
 	} {
 		t.Run(tc.want, func(t *testing.T) {
 			got, id := nodeIdentityFromAST(flow.PipelineNode{Kind: tc.kind})
@@ -28,6 +29,16 @@ func TestNodeIdentityForKinds(t *testing.T) {
 				t.Fatalf("identity = %q, %q, want %q and empty id", got, id, tc.want)
 			}
 		})
+	}
+}
+
+func TestKafkaNodeIdentityWithPayload(t *testing.T) {
+	kind, id := nodeIdentityFromAST(flow.PipelineNode{
+		Kind:  flow.NodeKafka,
+		Kafka: &flow.KafkaElement{ID: "publish_events", Operation: "write"},
+	})
+	if kind != "kafka" || id != "publish_events" {
+		t.Fatalf("Kafka identity = (%q, %q), want (kafka, publish_events)", kind, id)
 	}
 }
 

@@ -70,6 +70,28 @@ func TestMermaidGenerationWithV1231Nodes(t *testing.T) {
 	}
 }
 
+func TestMermaidGenerationIncludesKafkaNodes(t *testing.T) {
+	xmlContent := `<pipeline><flow>
+		<kafka id="publish" operation="write" brokers="localhost:9092" topic="events" input_variable="MESSAGES" />
+		<kafka id="consume" operation="read" brokers="localhost:9092" topic="events" group="flow-reader" output_variable="RECEIVED" />
+		<kafka brokers="localhost:9092" db="app_db" />
+	</flow></pipeline>`
+
+	diagram, err := generateMermaid([]byte(xmlContent))
+	if err != nil {
+		t.Fatalf("failed to generate mermaid: %v", err)
+	}
+	for _, want := range []string{
+		"publish", "KAFKA WRITE", "topic: events",
+		"consume", "KAFKA READ",
+		"KAFKA READ/WRITE", "db: app_db",
+	} {
+		if !strings.Contains(*diagram, want) {
+			t.Errorf("diagram missing %q:\n%s", want, *diagram)
+		}
+	}
+}
+
 func TestValidateXSDWithV1231Features(t *testing.T) {
 	xsdPath := filepath.Join("xsd", "pipeline.xsd")
 	if _, err := os.Stat(xsdPath); os.IsNotExist(err) {
@@ -381,4 +403,3 @@ func TestXSLTURIResolver_SecurityHardening(t *testing.T) {
 	}
 	defer rc.Close()
 }
-

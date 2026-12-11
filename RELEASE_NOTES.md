@@ -1,5 +1,36 @@
 # Release Notes
 
+## Release Notes (v1.1.0) - Kafka Node Support (`flow v1.5.2`)
+
+### Overview
+
+Version `1.1.0` updates flow-cli for **`github.com/etl-madness/flow v1.5.2`** and adds end-to-end support for the `<kafka>` node.
+
+1. **Kafka Pipeline Support**:
+   - Supports Kafka reads and writes from variable JSON arrays or registered SQL databases.
+   - Supports consumer groups and committed offsets, variable destinations, SQL table destinations, SQL `SELECT` sources, TLS, and SASL authentication.
+   - Registers Kafka database destinations with CLI telemetry and AST node-target tracking.
+
+2. **Pipeline Schema & Diagram Integration**:
+   - Updated `xsd/pipeline.xsd` to match the upstream Flow v1.5.2 schema, including `<kafka>` in pipeline, `<if>`, and `<foreach>` node containers.
+   - Added Kafka read/write rendering to generated Mermaid flowcharts.
+   - Added Kafka node identity and database-target test coverage.
+
+3. **Documentation & Examples**:
+   - Added the Kafka node reference at `docs/kafka.md`.
+   - Added runnable variable round-trip, Kafka-to-SQLite, and SQLite-to-Kafka examples under `docs/examples/kafka/`.
+   - Updated the documentation index and the available pipeline XML options summary.
+
+### Kafka Message Behavior
+
+- Variable input and output use JSON arrays of base64-encoded Kafka message envelopes.
+- Database reads insert one row per message into a pre-existing target table.
+- Database writes publish rows from a `SELECT` that returns `key`, `value`, `headers`, and `timestamp`.
+- Kafka offsets are committed after variable output or database transaction completion.
+- Publishing remains subject to Kafka's at-least-once and non-atomic Kafka/SQL delivery semantics.
+
+---
+
 ## Release Notes (v1.3.0) - `flow v1.5.0` Schema & Canonical Variable Attributes (`input_variable`, `output_variable`)
 
 ### Overview

@@ -23,6 +23,24 @@ func runCLIForTest(t *testing.T, args ...string) int {
 	return runCLI()
 }
 
+func TestRuntimeIdentityAndFQDN(t *testing.T) {
+	t.Setenv("USER", "")
+	t.Setenv("USERNAME", "flow-test-user")
+	t.Setenv("HOSTNAME", "")
+	t.Setenv("COMPUTERNAME", "flow-test-host")
+
+	userName, hostname := runtimeIdentity()
+	if userName == "" {
+		t.Fatal("runtimeIdentity returned an empty user name")
+	}
+	if hostname == "" {
+		t.Fatal("runtimeIdentity returned an empty hostname")
+	}
+	if got := fqdnHostname(); got == "" {
+		t.Fatal("fqdnHostname returned an empty hostname")
+	}
+}
+
 func TestLoadProductMetadataPanics(t *testing.T) {
 	orig := productVersionJSON
 	t.Cleanup(func() { productVersionJSON = orig })

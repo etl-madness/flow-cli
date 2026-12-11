@@ -169,6 +169,7 @@ All documentation in the `docs/` repository is organized below by topic.
 | [**HTML Templates (`<template_html>`)**](template_html.md) | Context-aware XSS-safe HTML email and dashboard rendering using Go's `html/template` engine. |
 | [**Comparing `<template>` and `<template_html>`**](template_and_template_html.md) | Side-by-side comparison of raw text interpolation vs. automatic HTML contextual escaping. |
 | [**HTTP / REST Client (`<http_client>`)**](http_client.md) | Full-featured REST integration with custom headers, TLS/mTLS tuning, proxies, cookie jars, redirects, and status capture. |
+| [**Kafka Read/Write (`<kafka>`)**](kafka.md) | Bounded Kafka topic reads and writes with consumer groups, TLS/SASL, variable JSON envelopes, and SQL-backed sources/destinations. |
 | [**JSONPath Extraction (`<json_path>`)**](json_path.md) | Extracting scalars, objects, and arrays from API responses or files using JSONPath expressions. |
 | [**JSONPath Syntax & Examples Guide**](json_path_guide.md) | Comprehensive tutorial on JSONPath operators, recursive descent, array slicing, and filter expressions in Flow. |
 | [**XPath Extraction (`<xml_xpath>`)**](xml_path.md) | Querying XML documents and SOAP payloads with XPath expressions in `text`, `xml`, or `json_array` output modes. |
