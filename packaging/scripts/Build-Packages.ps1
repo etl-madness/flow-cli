@@ -28,6 +28,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $ScriptsDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $ScriptsDir "LinkerFlags.ps1")
 $PackagingDir = Split-Path -Parent $ScriptsDir
 $RepoRoot = Split-Path -Parent $PackagingDir
 $BuildRoot = Join-Path $PackagingDir "build"
@@ -89,7 +90,7 @@ function Build-GoBinaries {
 
         $ldflags = "-s -w"
         if (-not [string]::IsNullOrWhiteSpace($env:FLOW_EXTRA_LDFLAGS)) {
-            $ldflags = "$ldflags $($env:FLOW_EXTRA_LDFLAGS)"
+            $ldflags = "$ldflags $(Get-FlowExtraLinkerFlags $env:FLOW_EXTRA_LDFLAGS)"
         }
         go build -trimpath -ldflags="$ldflags" -o (Join-Path $OutDir "flow-cli") .
         if ($LASTEXITCODE -ne 0) { throw "go build failed for flow-cli ($GoOS/$GoArch)" }

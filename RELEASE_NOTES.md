@@ -21,6 +21,9 @@ Version `1.1.0` updates flow-cli for **`github.com/etl-madness/flow v1.5.2`** an
    - Added runnable variable round-trip, Kafka-to-SQLite, and SQLite-to-Kafka examples under `docs/examples/kafka/`.
    - Updated the documentation index and the available pipeline XML options summary.
 
+4. **PowerShell Packaging**:
+   - Normalized accidentally quoted single `-X` linker assignments so build-time overrides are applied.
+
 ### Kafka Message Behavior
 
 - Variable input and output use JSON arrays of base64-encoded Kafka message envelopes.

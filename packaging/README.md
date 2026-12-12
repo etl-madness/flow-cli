@@ -48,6 +48,16 @@ For Windows PowerShell builds, the version comes from `-Version`, then
 a leading `v`, if supplied. MSI product versions are numeric and omit the leading
 `v` and any prerelease or build suffixes.
 
+Set optional Go linker flags without literal outer quotes, for example:
+
+```powershell
+$env:FLOW_EXTRA_LDFLAGS = '-X github.com/etl-madness/flow.DefaultSchema=etl'
+```
+
+The PowerShell builders also accept a single `-X` assignment accidentally
+wrapped in literal quotes. Quotes needed within individual linker arguments
+are passed through unchanged.
+
 ## Linux
 
 Debian/Ubuntu:
