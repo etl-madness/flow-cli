@@ -43,6 +43,11 @@ PowerShell on Windows:
 .\packaging\scripts\Build-Windows.ps1 -Format all -Arch both
 ```
 
+For Windows PowerShell builds, the version comes from `-Version`, then
+`$env:VERSION`, then the latest reachable Git tag. Artifact filenames preserve
+a leading `v`, if supplied. MSI product versions are numeric and omit the leading
+`v` and any prerelease or build suffixes.
+
 ## Linux
 
 Debian/Ubuntu:
