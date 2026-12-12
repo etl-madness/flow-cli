@@ -156,9 +156,11 @@ $env:FLOW_EXTRA_LDFLAGS = "-X github.com/etl-madness/flow.DefaultSchema=etl"
 .\packaging\scripts\Build-Packages.ps1 -Target windows -Arch amd64
 ```
 
+With WiX installed, this builds separate machine and current-user MSIs as well as a portable ZIP. To require MSI output, use `.\packaging\scripts\Build-Windows.ps1 -Format all -Arch amd64 -RequireMsi`. See the [packaging guide](../../packaging/README.md#windows) for prerequisites and ARM64 builds.
+
 #### Install the Package
 
-The package installs the executables in `/opt/flow-cli/bin`.
+On Unix, the package installs the executables in `/opt/flow-cli/bin`.
 
 Use this command on Debian or Ubuntu:
 
@@ -191,22 +193,35 @@ sudo pkg add ./packaging/dist/flow-cli-*-freebsd-amd64.pkg
 doas pkg_add -D unsigned ./packaging/dist/openbsd-amd64/flow-cli-*.tgz
 ```
 
-On Windows, install the MSI file with Administrator permissions:
+On Windows, choose one MSI. Replace `<version>` with the version in the filename; do not use a wildcard with `msiexec`:
 
 ```powershell
-msiexec /i .\packaging\dist\flow-cli-*-windows-amd64.msi /qn /norestart
+# Current user: no administrator permissions required.
+msiexec /i ".\packaging\dist\flow-cli-<version>-windows-amd64-user.msi" /qn /norestart
+
+# All users: run from an elevated PowerShell session instead.
+msiexec /i ".\packaging\dist\flow-cli-<version>-windows-amd64.msi" /qn /norestart
 ```
 
-Open a new terminal. Run:
+The current-user MSI installs to `%LOCALAPPDATA%\Programs\ETL Madness\Flow CLI Lite`; the machine MSI installs to `C:\Program Files\ETL Madness\Flow CLI Lite`. Each adds its own `bin` directory to the corresponding user or machine `PATH`. Open a new terminal after installation.
+
+On Unix, run:
 
 ```sh
 /opt/flow-cli/bin/flow-cli -help
 ```
 
-To generate SQL that uses the active schema and table names, run:
+On Windows, run `flow-cli -help`, or use the full executable path if another installation takes precedence on `PATH`. For the current-user MSI:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\ETL Madness\Flow CLI Lite\bin\flow-cli.exe" -help
+```
+
+To generate SQL that uses the active schema and table names on Unix, run:
 
 ```sh
 /opt/flow-cli/bin/flow-cli -tables-config /path/to/tables.json -print-ddl sqlserver
 ```
 
 Replace `/path/to/tables.json` with the path to the table configuration file.
+On Windows, use the same `-tables-config` and `-print-ddl` options with a Windows file path.

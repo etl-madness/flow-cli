@@ -7,7 +7,7 @@
     Compiles flow-cli.exe, crypto_tool.exe, and db_importer.exe (with no Windows service),
     bundles XSD schemas and CLI/XML documentation, builds:
       1. flow-cli-<version>-windows-<arch>.zip (WinGet NestedInstallerType: portable)
-      2. flow-cli-<version>-windows-<arch>.msi (WiX v4/v5/v6 'wix', WiX v3 'candle/light', or 'wixl')
+      2. Machine and current-user .msi installers (WiX)
     and generates WinGet manifests in packaging/dist/winget/e/ETLMadness/FlowCLILite/<version>/.
 
 .EXAMPLE
@@ -47,6 +47,7 @@ $RepoRoot = Split-Path -Parent $PackagingDir
 $BuildRoot = Join-Path $PackagingDir "build"
 $DistDir = Join-Path $PackagingDir "dist"
 $UpgradeCode = "{BC5A843F-247A-4BEB-8835-D0A4AB0749A1}"
+$UserUpgradeCode = "{449FF829-32E7-4DB3-8AD2-22A4DC89A196}"
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
     $Version = $env:VERSION
@@ -98,10 +99,12 @@ function Get-MsiNumericVersion {
 }
 
 function Get-DeterministicProductCode {
-    param([string]$Ver, [string]$GoArch)
+    param([string]$Ver, [string]$GoArch, [string]$Scope)
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try {
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes("ETLMadness.FlowCLILite.MSI:$Ver`:$GoArch")
+        $seed = "ETLMadness.FlowCLILite.MSI:$Ver`:$GoArch"
+        if ($Scope -eq "user") { $seed += ":user" }
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($seed)
         $hash = $sha.ComputeHash($bytes)
         $hex = [BitConverter]::ToString($hash).Replace("-", "")
         return "{$($hex.Substring(0, 8))-$($hex.Substring(8, 4))-5$($hex.Substring(13, 3))-9$($hex.Substring(17, 3))-$($hex.Substring(20, 12))}"
@@ -222,7 +225,7 @@ function Build-PortableZip {
 }
 
 function Build-WindowsMsi {
-    param([string]$GoArch, [string]$StageDir, [string]$OutMsi, [string]$ProductCode)
+    param([string]$GoArch, [string]$StageDir, [string]$OutMsi, [string]$ProductCode, [string]$Scope)
     $wixArch = if ($GoArch -eq "amd64") { "x64" } else { "arm64" }
 
     # Check WiX v4/v5/v6 CLI ('wix') — including ~/.dotnet/tools/wix.exe if installed via dotnet tool
@@ -236,18 +239,17 @@ function Build-WindowsMsi {
 
     $candleCmd = Get-Command candle.exe -ErrorAction SilentlyContinue
     $lightCmd = Get-Command light.exe -ErrorAction SilentlyContinue
-    $wixlCmd = Get-Command wixl -ErrorAction SilentlyContinue
-
     if ($wixCmd) {
         $wixExe = if ($wixCmd.PSObject.Properties['Source']) { $wixCmd.Source } else { $wixCmd.FullName }
         Write-Host "[INFO] Building MSI with WiX Toolset ($wixExe) for $wixArch..."
         $wxsPath = Join-Path $PackagingDir "windows\flow.wxs"
+        $scopeArgs = if ($Scope -eq "user") { @("-d", "UserInstall=1") } else { @() }
         & $wixExe build $wxsPath `
             -arch $wixArch `
             -d "StageDir=$StageDir" `
             -d "FlowMsiVersion=$msiVersion" `
             -d "FlowProductCode=$ProductCode" `
-            -o $OutMsi
+            -o $OutMsi @scopeArgs
         if ($LASTEXITCODE -ne 0) {
             throw "wix build failed for $OutMsi"
         }
@@ -257,29 +259,21 @@ function Build-WindowsMsi {
         Write-Host "[INFO] Building MSI with WiX v3 (candle/light) for $wixArch..."
         $wxs3Path = Join-Path $PackagingDir "windows\flow-wix3.wxs"
         $wixObj = Join-Path (Split-Path -Parent $StageDir) "flow.wixobj"
+        $scopeArgs = @()
+        if ($Scope -eq "user") { $scopeArgs += "-dUserInstall=1" }
         & $candleCmd.Source -nologo -arch $wixArch `
             "-dStageDir=$StageDir" `
             "-dFlowMsiVersion=$msiVersion" `
             "-dFlowProductCode=$ProductCode" `
-            -out $wixObj $wxs3Path
+            -out $wixObj $wxs3Path @scopeArgs
         if ($LASTEXITCODE -ne 0) { throw "candle.exe failed" }
 
         & $lightCmd.Source -nologo -sval -out $OutMsi $wixObj
         if ($LASTEXITCODE -ne 0) { throw "light.exe failed" }
         Invoke-AuthenticodeSign $OutMsi
         return $true
-    } elseif ($wixlCmd) {
-        Write-Host "[INFO] Building MSI with wixl (msitools) for $wixArch..."
-        $wxs3Path = Join-Path $PackagingDir "windows\flow-wix3.wxs"
-        & $wixlCmd.Source --arch $wixArch `
-            -D "StageDir=$StageDir" `
-            -D "FlowMsiVersion=$msiVersion" `
-            -D "FlowProductCode=$ProductCode" `
-            -o $OutMsi $wxs3Path
-        if ($LASTEXITCODE -ne 0) { throw "wixl failed" }
-        return $true
     } else {
-        $msg = "WiX Toolset not found. Install WiX v5/v6 via 'dotnet tool install --global wix' (or 'choco install wixtoolset') to build .msi installers."
+        $msg = "WiX Toolset not found. Install WiX via 'dotnet tool install --global wix' or WiX v3 candle/light to build .msi installers. wixl cannot build the required PATH and registry entries."
         if ($Format -eq "msi" -or $RequireMsi) {
             throw $msg
         }
@@ -328,25 +322,30 @@ foreach ($goArch in $archList) {
     }
 
     if ($Format -in @("all", "msi")) {
-        $msiName = "flow-cli-$ArtifactVersion-windows-$goArch.msi"
-        $msiPath = Join-Path $DistDir $msiName
-        $productCode = Get-DeterministicProductCode -Ver $Version -GoArch $goArch
-        $msiBuilt = Build-WindowsMsi -GoArch $goArch -StageDir $stageDir -OutMsi $msiPath -ProductCode $productCode
-        if ($msiBuilt -and (Test-Path $msiPath)) {
+        foreach ($scope in @("machine", "user")) {
+            $suffix = if ($scope -eq "user") { "-user" } else { "" }
+            $scopeUpgradeCode = if ($scope -eq "user") { $UserUpgradeCode } else { $UpgradeCode }
+            $displayName = if ($scope -eq "user") { "ETL Madness Flow CLI Lite (Current User)" } else { "ETL Madness Flow CLI Lite" }
+            $msiName = "flow-cli-$ArtifactVersion-windows-$goArch$suffix.msi"
+            $msiPath = Join-Path $DistDir $msiName
+            $productCode = Get-DeterministicProductCode -Ver $Version -GoArch $goArch -Scope $scope
+            $msiBuilt = Build-WindowsMsi -GoArch $goArch -StageDir $stageDir -OutMsi $msiPath -ProductCode $productCode -Scope $scope
+            if (-not $msiBuilt) { break }
+            if (-not (Test-Path $msiPath)) { throw "MSI build did not produce $msiPath" }
             $msiSha256 = (Get-FileHash -Algorithm SHA256 -Path $msiPath).Hash.ToUpperInvariant()
             $msiBlock = @"
   - Architecture: $wingetArch
-    Scope: machine
+    Scope: $scope
     InstallerType: wix
     InstallerUrl: $ReleaseBaseUrl/$msiName
     InstallerSha256: $msiSha256
     ProductCode: '$productCode'
     AppsAndFeaturesEntries:
-      - DisplayName: ETL Madness Flow CLI Lite
+      - DisplayName: $displayName
         Publisher: ETL Madness
         DisplayVersion: $msiVersion
         ProductCode: '$productCode'
-        UpgradeCode: '$UpgradeCode'
+        UpgradeCode: '$scopeUpgradeCode'
 "@
             $installerEntries.Add($msiBlock.TrimEnd())
         }

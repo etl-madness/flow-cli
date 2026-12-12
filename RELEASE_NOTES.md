@@ -1,5 +1,10 @@
 # Release Notes
 
+## Unreleased
+
+- Added a current-user Windows MSI that installs under `%LOCALAPPDATA%\Programs\ETL Madness\Flow CLI Lite` without administrator privileges. The existing machine MSI and its upgrade identity remain available. WinGet manifests expose both MSI scopes; upgrades do not migrate between scopes.
+- Windows MSI builds require WiX; the `wixl` fallback is no longer offered because it cannot compile the required installer entries.
+
 ## Release Notes (v1.1.0) - Kafka Node Support (`flow v1.5.2`)
 
 ### Overview
