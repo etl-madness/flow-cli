@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- WiX v3 (candle/light) and Linux msitools (wixl) manifest for ETL Madness Flow (.msi) -->
-<!-- Installs isolated under C:\Program Files\ETL Madness\Flow\ with no service -->
+<!-- WiX v3 (candle/light) and Linux msitools (wixl) manifest for ETL Madness Flow CLI Lite (.msi) -->
+<!-- Installs isolated under C:\Program Files\ETL Madness\Flow CLI Lite\ with no service -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="$(var.FlowProductCode)"
-           Name="ETL Madness Flow"
+           Name="ETL Madness Flow CLI Lite"
            Language="1033"
            Version="$(var.FlowMsiVersion)"
            Manufacturer="ETL Madness"
-           UpgradeCode="{8D4A7E29-6C3F-4B18-9E52-3F71C0A8E412}">
+           UpgradeCode="{BC5A843F-247A-4BEB-8835-D0A4AB0749A1}">
 
     <Package InstallerVersion="500"
              Compressed="yes"
              InstallScope="perMachine"
-             Description="ETL Madness Flow pipeline engine, crypto_tool, and db_importer"
+             Description="ETL Madness Flow CLI Lite pipeline engine, crypto_tool, and db_importer"
              Manufacturer="ETL Madness" />
 
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
@@ -21,7 +21,7 @@
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="VendorFolder" Name="ETL Madness">
-          <Directory Id="INSTALLFOLDER" Name="Flow">
+          <Directory Id="INSTALLFOLDER" Name="Flow CLI Lite">
             <Directory Id="BinFolder" Name="bin" />
             <Directory Id="DocsFolder" Name="docs" />
             <Directory Id="ShareFolder" Name="share">
@@ -97,7 +97,7 @@
       </Component>
     </DirectoryRef>
 
-    <Feature Id="MainFeature" Title="ETL Madness Flow" Level="1">
+    <Feature Id="MainFeature" Title="ETL Madness Flow CLI Lite" Level="1">
       <ComponentRef Id="CmpFlowExe" />
       <ComponentRef Id="CmpCryptoToolExe" />
       <ComponentRef Id="CmpDbImporterExe" />

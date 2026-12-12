@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- WiX Toolset v4 / v5 / v6 manifest for ETL Madness Flow (.msi) -->
-<!-- Installs isolated under C:\Program Files\ETL Madness\Flow\ with no service -->
+<!-- WiX Toolset v4 / v5 / v6 manifest for ETL Madness Flow CLI Lite (.msi) -->
+<!-- Installs isolated under C:\Program Files\ETL Madness\Flow CLI Lite\ with no service -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="ETL Madness Flow"
+  <Package Name="ETL Madness Flow CLI Lite"
            Manufacturer="ETL Madness"
            Version="$(FlowMsiVersion)"
-           UpgradeCode="{8D4A7E29-6C3F-4B18-9E52-3F71C0A8E412}"
+           UpgradeCode="{BC5A843F-247A-4BEB-8835-D0A4AB0749A1}"
            ProductCode="$(FlowProductCode)"
            Scope="perMachine"
            InstallerVersion="500"
            Compressed="yes">
 
-    <SummaryInformation Description="ETL Madness Flow pipeline engine, crypto_tool, and db_importer"
+    <SummaryInformation Description="ETL Madness Flow CLI Lite pipeline engine, crypto_tool, and db_importer"
                         Manufacturer="ETL Madness" />
 
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
@@ -19,7 +19,7 @@
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="VendorFolder" Name="ETL Madness">
-        <Directory Id="INSTALLFOLDER" Name="Flow">
+        <Directory Id="INSTALLFOLDER" Name="Flow CLI Lite">
           <Directory Id="BinFolder" Name="bin" />
           <Directory Id="DocsFolder" Name="docs" />
           <Directory Id="ShareFolder" Name="share">
@@ -80,7 +80,7 @@
       </Component>
     </ComponentGroup>
 
-    <Feature Id="MainFeature" Title="ETL Madness Flow" Level="1">
+    <Feature Id="MainFeature" Title="ETL Madness Flow CLI Lite" Level="1">
       <ComponentGroupRef Id="FlowProductComponents" />
     </Feature>
   </Package>

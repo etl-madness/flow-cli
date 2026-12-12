@@ -109,7 +109,9 @@ doas pkg_delete flow-cli
 
 ## Windows
 
-The Windows build produces `flow-cli-<version>-windows-<arch>.zip` and optionally an MSI/WinGet package. The WinGet package identifier is `ETLMadness.FlowCLI`.
+The Windows build produces `flow-cli-<version>-windows-<arch>.zip` and optionally an MSI/WinGet package. The WinGet package identifier is `ETLMadness.FlowCLILite`.
+The MSI installs as `ETL Madness Flow CLI Lite` under `C:\Program Files\ETL Madness\Flow CLI Lite`, separately from an existing `ETL Madness Flow` installation.
+Its `bin` directory is appended to the system `PATH`; if both products provide the same command names, the first matching directory on `PATH` takes precedence. Use the full executable path to choose explicitly.
 
 ```powershell
 msiexec /i .\packaging\dist\flow-cli-<version>-windows-amd64.msi /qn /norestart

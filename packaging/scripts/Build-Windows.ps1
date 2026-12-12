@@ -1,14 +1,14 @@
 ﻿<#
 .SYNOPSIS
     Builds Windows WinGet-compatible packages (.zip portable archive and .msi installer)
-    and generates validated WinGet 1.6.0 multi-file YAML manifests for ETLMadness.FlowCLI.
+    and generates validated WinGet 1.6.0 multi-file YAML manifests for ETLMadness.FlowCLILite.
 
 .DESCRIPTION
     Compiles flow-cli.exe, crypto_tool.exe, and db_importer.exe (with no Windows service),
     bundles XSD schemas and CLI/XML documentation, builds:
       1. flow-cli-<version>-windows-<arch>.zip (WinGet NestedInstallerType: portable)
       2. flow-cli-<version>-windows-<arch>.msi (WiX v4/v5/v6 'wix', WiX v3 'candle/light', or 'wixl')
-    and generates WinGet manifests in packaging/dist/winget/e/ETLMadness/FlowCLI/<version>/.
+    and generates WinGet manifests in packaging/dist/winget/e/ETLMadness/FlowCLILite/<version>/.
 
 .EXAMPLE
     .\packaging\scripts\Build-Windows.ps1
@@ -45,7 +45,7 @@ $PackagingDir = Split-Path -Parent $ScriptsDir
 $RepoRoot = Split-Path -Parent $PackagingDir
 $BuildRoot = Join-Path $PackagingDir "build"
 $DistDir = Join-Path $PackagingDir "dist"
-$UpgradeCode = "{8D4A7E29-6C3F-4B18-9E52-3F71C0A8E412}"
+$UpgradeCode = "{BC5A843F-247A-4BEB-8835-D0A4AB0749A1}"
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
     $Version = $env:VERSION
@@ -100,15 +100,10 @@ function Get-DeterministicProductCode {
     param([string]$Ver, [string]$GoArch)
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try {
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes("ETLMadness.FlowCLI.MSI:$Ver`:$GoArch")
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes("ETLMadness.FlowCLILite.MSI:$Ver`:$GoArch")
         $hash = $sha.ComputeHash($bytes)
-        $guidBytes = New-Object byte[] 16
-        [Array]::Copy($hash, 0, $guidBytes, 0, 16)
-        # RFC 4122 version 4/5 variant bits
-        $guidBytes[7] = ($guidBytes[7] -band 0x0F) -bor 0x50
-        $guidBytes[8] = ($guidBytes[8] -band 0x3F) -bor 0x80
-        $g = New-Object System.Guid (,$guidBytes)
-        return "{$($g.ToString().ToUpperInvariant())}"
+        $hex = [BitConverter]::ToString($hash).Replace("-", "")
+        return "{$($hex.Substring(0, 8))-$($hex.Substring(8, 4))-5$($hex.Substring(13, 3))-9$($hex.Substring(17, 3))-$($hex.Substring(20, 12))}"
     } finally {
         $sha.Dispose()
     }
@@ -346,7 +341,7 @@ foreach ($goArch in $archList) {
     InstallerSha256: $msiSha256
     ProductCode: '$productCode'
     AppsAndFeaturesEntries:
-      - DisplayName: ETL Madness Flow
+      - DisplayName: ETL Madness Flow CLI Lite
         Publisher: ETL Madness
         DisplayVersion: $msiVersion
         ProductCode: '$productCode'
@@ -361,13 +356,13 @@ if ($installerEntries.Count -eq 0) {
     throw "No Windows installer artifacts were produced."
 }
 
-$wingetManifestDir = Join-Path $DistDir "winget\e\ETLMadness\FlowCLI\$Version"
+$wingetManifestDir = Join-Path $DistDir "winget\e\ETLMadness\FlowCLILite\$Version"
 New-Item -ItemType Directory -Path $wingetManifestDir -Force | Out-Null
 
 $versionYaml = @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.FlowCLI
+PackageIdentifier: ETLMadness.FlowCLILite
 PackageVersion: $Version
 DefaultLocale: en-US
 ManifestType: version
@@ -377,13 +372,13 @@ ManifestVersion: 1.6.0
 $localeYaml = @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.FlowCLI
+PackageIdentifier: ETLMadness.FlowCLILite
 PackageVersion: $Version
 PackageLocale: en-US
 Publisher: ETL Madness
 PublisherUrl: https://github.com/etl-madness
 PublisherSupportUrl: https://github.com/etl-madness/flow-cli/issues
-PackageName: ETL Madness Flow
+PackageName: ETL Madness Flow CLI Lite
 PackageUrl: https://github.com/etl-madness/flow-cli
 License: MIT
 LicenseUrl: https://github.com/etl-madness/flow-cli/blob/main/LICENSE
@@ -393,7 +388,7 @@ Description: >-
   comprising flow (core pipeline runner and validator),
   crypto_tool (AES-256-GCM encryption and OpenSSL/OpenPGP/PKCS#7 digital signatures),
   and db_importer (SQL Server XML repository importer and exporter).
-Moniker: flow-cli
+Moniker: flow-cli-lite
 Tags:
   - cli
   - database
@@ -412,10 +407,10 @@ $joinedInstallers = ($installerEntries -join "`n")
 $installerYaml = @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.FlowCLI
+PackageIdentifier: ETLMadness.FlowCLILite
 PackageVersion: $Version
 Commands:
-  - flow
+  - flow-cli
   - crypto_tool
   - db_importer
 Installers:
@@ -425,9 +420,9 @@ ManifestVersion: 1.6.0
 "@
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLI.yaml"), ($versionYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
-[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLI.locale.en-US.yaml"), ($localeYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
-[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLI.installer.yaml"), ($installerYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLILite.yaml"), ($versionYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLILite.locale.en-US.yaml"), ($localeYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $wingetManifestDir "ETLMadness.FlowCLILite.installer.yaml"), ($installerYaml -replace "`r`n", "`n") + "`n", $utf8NoBom)
 
 Write-Host "[INFO] Generated WinGet manifests in: $wingetManifestDir"
 

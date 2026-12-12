@@ -1,15 +1,15 @@
-# WinGet Packaging (`ETLMadness.FlowCLI`)
+# WinGet Packaging (`ETLMadness.FlowCLILite`)
 
 Running [`../scripts/Build-Windows.ps1`](../scripts/Build-Windows.ps1) (on Windows) or [`../scripts/build-windows.sh`](../scripts/build-windows.sh) (on Linux/macOS/FreeBSD) automatically builds Windows artifacts and generates a complete multi-file **WinGet 1.6.0** manifest directory under:
 
 ```text
-packaging/dist/winget/e/ETLMadness/FlowCLI/<version>/
-├── ETLMadness.FlowCLI.yaml
-├── ETLMadness.FlowCLI.installer.yaml
-└── ETLMadness.FlowCLI.locale.en-US.yaml
+packaging/dist/winget/e/ETLMadness/FlowCLILite/<version>/
+├── ETLMadness.FlowCLILite.yaml
+├── ETLMadness.FlowCLILite.installer.yaml
+└── ETLMadness.FlowCLILite.locale.en-US.yaml
 ```
 
-*(Notice the path `manifests/e/ETLMadness/FlowCLI/<version>/` matches the exact directory hierarchy required by [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs).)*
+*(Notice the path `manifests/e/ETLMadness/FlowCLILite/<version>/` matches the exact directory hierarchy required by [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs).)*
 
 ---
 
@@ -17,11 +17,12 @@ packaging/dist/winget/e/ETLMadness/FlowCLI/<version>/
 
 1. **Portable `.zip` (`InstallerType: zip` + `NestedInstallerType: portable`)**
    - Always built with zero external dependencies (supports both user and machine WinGet scopes automatically).
-   - Extracts into `%LOCALAPPDATA%\Microsoft\WinGet\Packages\ETLMadness.FlowCLI_...` (or `%ProgramFiles%\WinGet\Packages\...` with `--scope machine`) and exposes `flow`, `crypto_tool`, and `db_importer` via WinGet `Links` (at the end of `PATH`).
+   - Extracts into `%LOCALAPPDATA%\Microsoft\WinGet\Packages\ETLMadness.FlowCLILite_...` (or `%ProgramFiles%\WinGet\Packages\...` with `--scope machine`) and exposes `flow-cli`, `crypto_tool`, and `db_importer` via WinGet `Links`.
 
 2. **Windows Installer `.msi` (`Scope: machine`, `InstallerType: wix`)**
    - Built automatically whenever WiX Toolset (`dotnet tool install --global wix`, Chocolatey `wixtoolset`, or Linux `msitools` `wixl`) is installed.
-   - Installs isolated into `C:\Program Files\ETL Madness\Flow CLI\` (`bin\`, `docs\`, `share\xsd\`, `share\man\`) and appends `C:\Program Files\ETL Madness\Flow CLI\bin` to the **end** of the machine `PATH` (`Part="last"`) so existing binaries are never replaced or shadowed.
+   - Installs as `ETL Madness Flow CLI Lite` into `C:\Program Files\ETL Madness\Flow CLI Lite\` (`bin\`, `docs\`, `share\xsd\`, `share\man\`) with a separate product and upgrade identity. It appends its `bin` directory to the machine `PATH`; earlier entries take precedence for commands with the same name.
+   - Existing installations of `ETL Madness Flow` remain installed and must be removed separately if no longer needed.
 
 ---
 
@@ -32,11 +33,11 @@ packaging/dist/winget/e/ETLMadness/FlowCLI/<version>/
 .\packaging\scripts\Build-Windows.ps1 -Format all -Arch amd64
 
 # 2. Validate WinGet manifest schema & rules
-winget validate --manifest .\packaging\dist\winget\e\ETLMadness\FlowCLI\1.2.2\
+winget validate --manifest .\packaging\dist\winget\e\ETLMadness\FlowCLILite\1.2.2\
 
 # 3. Enable local manifest installs (one-time admin setting) & test install
 winget settings --enable LocalManifestFiles
-winget install --manifest .\packaging\dist\winget\e\ETLMadness\FlowCLI\1.2.2\
+winget install --manifest .\packaging\dist\winget\e\ETLMadness\FlowCLILite\1.2.2\
 ```
 
 ---

@@ -14,7 +14,7 @@ GOARCH_TARGET=$(normalize_goarch "${GOARCH:-${1:-amd64}}")
 WIN_FORMAT="${WIN_FORMAT:-all}"
 RELEASE_BASE_URL="${RELEASE_BASE_URL:-https://github.com/etl-madness/flow-cli/releases/download/v${FLOW_VERSION}}"
 RELEASE_BASE_URL="${RELEASE_BASE_URL%/}"
-UPGRADE_CODE="{8D4A7E29-6C3F-4B18-9E52-3F71C0A8E412}"
+UPGRADE_CODE="{BC5A843F-247A-4BEB-8835-D0A4AB0749A1}"
 
 case "$GOARCH_TARGET" in
     amd64)
@@ -47,7 +47,7 @@ sha256_upper() {
 }
 
 deterministic_product_code() {
-    seed_hex=$(printf 'ETLMadness.FlowCLI.MSI:%s:%s' "$FLOW_VERSION" "$GOARCH_TARGET" | {
+    seed_hex=$(printf 'ETLMadness.FlowCLILite.MSI:%s:%s' "$FLOW_VERSION" "$GOARCH_TARGET" | {
         if command -v sha256sum >/dev/null 2>&1; then
             sha256sum | awk '{print toupper($1)}'
         elif command -v shasum >/dev/null 2>&1; then
@@ -189,7 +189,7 @@ if [ "$WIN_FORMAT" = "all" ] || [ "$WIN_FORMAT" = "msi" ]; then
     InstallerSha256: ${MSI_SHA}
     ProductCode: '${PRODUCT_CODE}'
     AppsAndFeaturesEntries:
-      - DisplayName: ETL Madness Flow
+      - DisplayName: ETL Madness Flow CLI Lite
         Publisher: ETL Madness
         DisplayVersion: ${MSI_VERSION}
         ProductCode: '${PRODUCT_CODE}'
@@ -198,29 +198,29 @@ EOF
     fi
 fi
 
-WINGET_DIR="${DIST_DIR}/winget/e/ETLMadness/FlowCLI/${FLOW_VERSION}"
+WINGET_DIR="${DIST_DIR}/winget/e/ETLMadness/FlowCLILite/${FLOW_VERSION}"
 mkdir -p "$WINGET_DIR"
 
-cat > "${WINGET_DIR}/ETLMadness.FlowCLI.yaml" <<EOF
+cat > "${WINGET_DIR}/ETLMadness.FlowCLILite.yaml" <<EOF
 # yaml-language-server: \$schema=https://aka.ms/winget-manifest.version.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.FlowCLI
+PackageIdentifier: ETLMadness.FlowCLILite
 PackageVersion: ${FLOW_VERSION}
 DefaultLocale: en-US
 ManifestType: version
 ManifestVersion: 1.6.0
 EOF
 
-cat > "${WINGET_DIR}/ETLMadness.FlowCLI.locale.en-US.yaml" <<EOF
+cat > "${WINGET_DIR}/ETLMadness.FlowCLILite.locale.en-US.yaml" <<EOF
 # yaml-language-server: \$schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.FlowCLI
+PackageIdentifier: ETLMadness.FlowCLILite
 PackageVersion: ${FLOW_VERSION}
 PackageLocale: en-US
 Publisher: ETL Madness
 PublisherUrl: https://github.com/etl-madness
 PublisherSupportUrl: https://github.com/etl-madness/flow-cli/issues
-PackageName: ETL Madness Flow
+PackageName: ETL Madness Flow CLI Lite
 PackageUrl: https://github.com/etl-madness/flow-cli
 License: MIT
 LicenseUrl: https://github.com/etl-madness/flow-cli/blob/main/LICENSE
@@ -230,7 +230,7 @@ Description: >-
   comprising flow (core pipeline runner and validator),
   crypto_tool (AES-256-GCM encryption and OpenSSL/OpenPGP/PKCS#7 digital signatures),
   and db_importer (SQL Server XML repository importer and exporter).
-Moniker: flow-cli
+Moniker: flow-cli-lite
 Tags:
   - cli
   - database
@@ -249,10 +249,10 @@ EOF
     cat <<EOF
 # yaml-language-server: \$schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
-PackageIdentifier: ETLMadness.FlowCLI
+PackageIdentifier: ETLMadness.FlowCLILite
 PackageVersion: ${FLOW_VERSION}
 Commands:
-  - flow
+  - flow-cli
   - crypto_tool
   - db_importer
 Installers:
@@ -262,6 +262,6 @@ EOF
 ManifestType: installer
 ManifestVersion: 1.6.0
 EOF
-} > "${WINGET_DIR}/ETLMadness.FlowCLI.installer.yaml"
+} > "${WINGET_DIR}/ETLMadness.FlowCLILite.installer.yaml"
 
 log_info "Generated WinGet manifests in: ${WINGET_DIR}"
