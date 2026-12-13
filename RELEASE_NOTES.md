@@ -1,5 +1,18 @@
 # Release Notes
 
+## Release Notes (v1.1.2) - XSD `http`/`https` `XMLSchema-instance` Compatibility & `flow v1.5.4` C# `.NET` Isolation
+
+### Overview
+
+Version `1.1.2` aligns `flow-cli` with **`github.com/etl-madness/flow v1.5.4`** and updates bundled XML schemas (`xsd/pipeline.xsd` and `xsd/options.xsd`) to accept both `http://` and `https://` `XMLSchema-instance` URIs:
+
+1. **`pipeline.xsd` & `options.xsd` `http`/`https` `XMLSchema-instance` Validation (`xsd/pipeline.xsd`, `xsd/options.xsd`, `v150_variables_test.go`)**:
+   - Added `<xs:anyAttribute namespace="https://www.w3.org/2001/XMLSchema-instance" processContents="skip" />` to `<pipeline>` in `xsd/pipeline.xsd` and `<flow_cli_options>` in `xsd/options.xsd`, allowing XML files to validate cleanly with either `http://` or `https://` for both `xmlns:xsi` and `xsi:noNamespaceSchemaLocation` while rejecting unknown attributes.
+2. **C# (`csx` / `dotnet-script`) `.NET` Home Isolation & Unwritable `HOME` Fallback (`flow v1.5.4`)**:
+   - Integrates `flow v1.5.4`'s automatic writable `DOTNET_CLI_HOME` / `HOME` / `NUGET_PACKAGES` fallback, non-interactive `.NET` CLI defaults (`DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`, `DOTNET_NOLOGO=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`), and expanded `dotnet-script` tool directory lookup.
+
+---
+
 ## Release Notes (v1.1.1) - Kafka Read Options (`flow v1.5.3`) & Windows MSI Packaging
 
 ### Overview
