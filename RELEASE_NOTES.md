@@ -1,5 +1,24 @@
 # Release Notes
 
+## Release Notes (v1.1.1) - Kafka Read Options (`flow v1.5.3`) & Windows MSI Packaging
+
+### Overview
+
+Version `1.1.1` upgrades `flow-cli` to **`github.com/etl-madness/flow v1.5.3`**, adding non-committing Kafka reads (`commit_offsets="false"`) and clean empty-poll timeouts (`idle_timeout`), alongside per-user Windows MSI installation and packaging improvements.
+
+1. **Kafka Read-Without-Commit & Idle Timeout (`flow v1.5.3`)**:
+   - **`commit_offsets="false"`**: Optional boolean attribute on `<kafka operation="read">` (default `true`). Supports consumer-group peeks (`group` set, reading from committed offsets without advancing them) as well as groupless direct partition reads (`group` omitted, reading from `start_offset`). Inside `<group transaction="true">`, non-committing reads close the Kafka consumer immediately after inserting rows.
+   - **`idle_timeout`**: Optional positive Go duration (`<= timeout`) on `<kafka operation="read">`. Verifies broker reachability, topic metadata, and consumer-group assignment under `timeout` first, then cleanly returns `0` messages (`[]` in `output_variable` or `"0"` in `LAST_OUTPUT`) when no records arrive—while unreachable brokers, auth errors, missing topics, and `timeout` expirations continue to fail the node.
+   - **Schema, Diagrams & Docs**: Synced `xsd/pipeline.xsd` with `flow v1.5.3`, surfaced `commit_offsets: false` and `idle_timeout` on generated Mermaid `<kafka>` nodes, and updated `docs/kafka.md`, `docs/guides/SUMMARY_OF_AVAILABLE_OPTIONS.md`, `docs/index.md`, and `flow-pipeline(5)`.
+
+2. **Windows MSI & WinGet Packaging**:
+   - Added a current-user Windows MSI that installs under `%LOCALAPPDATA%\Programs\ETL Madness\Flow CLI Lite` without administrator privileges while preserving the existing machine MSI and its upgrade identity. WinGet manifests expose both MSI scopes; upgrades do not migrate between scopes.
+   - Isolated the Windows Flow CLI Lite package product/upgrade identity, installation directory, and WinGet identifier so standalone Flow installations remain independent.
+   - Windows MSI builds require WiX; the `wixl` fallback is no longer offered because it cannot compile the required installer entries.
+   - Resolved packaging versions consistently from `-Version`, `VERSION`, or the latest reachable Git tag, and normalized accidentally quoted single `-X` PowerShell linker assignments.
+
+---
+
 ## Release Notes (v1.1.0) - Kafka Node Support (`flow v1.5.2`)
 
 ### Overview
@@ -20,6 +39,9 @@ Version `1.1.0` updates flow-cli for **`github.com/etl-madness/flow v1.5.2`** an
    - Added the Kafka node reference at `docs/kafka.md`.
    - Added runnable variable round-trip, Kafka-to-SQLite, and SQLite-to-Kafka examples under `docs/examples/kafka/`.
    - Updated the documentation index and the available pipeline XML options summary.
+
+4. **PowerShell Packaging**:
+   - Normalized accidentally quoted single `-X` linker assignments so build-time overrides are applied.
 
 ### Kafka Message Behavior
 

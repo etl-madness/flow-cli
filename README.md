@@ -169,7 +169,7 @@ For database-backed encrypted execution and offline encryption tooling, see [doc
 
 Build scripts, package manifests, `man` pages, GNU `info` documentation, WiX `.msi` definitions, and WinGet manifests are located in [packaging/](packaging/README.md).
 
-All packages compile `flow-cli` as `flow-cli` (`flow-cli.exe` on Windows) alongside `crypto_tool` and `db_importer` (`CGO_ENABLED=0`), use non-colliding package identifiers (**`flow-cli`** on Unix, **`ETLMadness.FlowCLI`** on WinGet), install into isolated directories so existing commands are never overwritten, and include **no background service**:
+All packages compile `flow-cli` as `flow-cli` (`flow-cli.exe` on Windows) alongside `crypto_tool` and `db_importer` (`CGO_ENABLED=0`), use non-colliding package identifiers (**`flow-cli`** on Unix, **`ETLMadness.FlowCLILite`** on WinGet), install into isolated directories so existing commands are never overwritten, and include **no background service**:
 
 | Target Platform | Package Format | Build Script | Install Command | Uninstall Command |
 | --- | --- | --- | --- | --- |
@@ -177,11 +177,11 @@ All packages compile `flow-cli` as `flow-cli` (`flow-cli.exe` on Windows) alongs
 | **RHEL / Fedora / Rocky / Alma** | `.rpm` | `sh ./packaging/scripts/build-rpm.sh [amd64\|arm64]` | `sudo dnf install ./packaging/dist/flow-cli-*.rpm` | `sudo dnf remove flow-cli` |
 | **SUSE / openSUSE** | `.rpm` | `sh ./packaging/scripts/build-rpm.sh [amd64\|arm64]` | `sudo zypper --no-gpg-checks install ./packaging/dist/flow-cli-*.rpm` | `sudo zypper remove flow-cli` |
 | **Arch Linux / Manjaro** | `.pkg.tar.zst` | `sh ./packaging/scripts/build-arch.sh [amd64\|arm64]` | `sudo pacman -U ./packaging/dist/flow-cli-*.pkg.tar.zst` | `sudo pacman -Rns flow-cli` |
-| **macOS** | `.pkg` | `sh ./packaging/scripts/build-macos-pkg.sh [arm64\|amd64\|universal]` | `sudo installer -pkg ./packaging/dist/flow-cli-*.pkg -target /` | See [macOS uninstall](packaging/README.md#5-macos-pkg) |
+| **macOS** | `.pkg` | `sh ./packaging/scripts/build-macos-pkg.sh [arm64\|amd64\|universal]` | `sudo installer -pkg ./packaging/dist/flow-cli-*.pkg -target /` | See [macOS packaging](packaging/README.md#macos) |
 | **FreeBSD** | `.pkg` | `sh ./packaging/scripts/build-freebsd-pkg.sh [amd64\|arm64]` | `sudo pkg add ./packaging/dist/flow-cli-*.pkg` | `sudo pkg delete flow-cli` |
 | **OpenBSD** | `.tgz` | `sh ./packaging/scripts/build-openbsd-pkg.sh [amd64\|arm64]` | `doas pkg_add -D unsigned ./packaging/dist/openbsd-amd64/flow-cli-*.tgz` | `doas pkg_delete flow-cli` |
-| **Windows (WinGet)** | `.zip` / `.msi` + YAML | `.\packaging\scripts\Build-Windows.ps1 -Format all` | `winget install --id ETLMadness.FlowCLI` *(or `--manifest <dir>`)* | `winget uninstall --id ETLMadness.FlowCLI` |
-| **Windows (Standalone MSI)** | `.msi` | `.\packaging\scripts\Build-Windows.ps1 -Format msi` | `msiexec /i .\packaging\dist\flow-cli-*-windows-amd64.msi /qn` | `msiexec /x .\packaging\dist\flow-cli-*-windows-amd64.msi /qn` |
+| **Windows (WinGet)** | `.zip` / `.msi` + YAML | `.\packaging\scripts\Build-Windows.ps1 -Format all` | `winget install --id ETLMadness.FlowCLILite --exact --installer-type wix --scope user` | See [Windows installation](packaging/README.md#windows) |
+| **Windows (Standalone MSI)** | machine / user `.msi` | `.\packaging\scripts\Build-Windows.ps1 -Format msi` | See [Windows installation](packaging/README.md#windows) | See [Windows installation](packaging/README.md#windows) |
 | **Windows (Portable ZIP)** | `.zip` | `.\packaging\scripts\Build-Windows.ps1 -Format zip` | `Expand-Archive .\packaging\dist\flow-cli-*-windows-amd64.zip -DestinationPath C:\Tools\Flow` | Remove extracted folder |
 
 To automatically build native package(s) for the current Unix host into `packaging/dist/`:
@@ -193,9 +193,9 @@ sh ./packaging/scripts/build-all.sh host
 ### Installed Layout & Documentation
 
 * **Unix (`/opt/flow-cli`):** Binaries in `/opt/flow-cli/bin/{flow-cli,crypto_tool,db_importer}`, manuals & schemas in `/opt/flow-cli/share/{man,info,xsd}`, with `PATH`/`MANPATH`/`INFOPATH` appended via `/etc/profile.d/flow-cli.sh` (Linux & OpenBSD), `/private/etc/paths.d/flow-cli` & `/private/etc/manpaths.d/flow-cli` (macOS), or `/usr/local/etc/profile.d/flow-cli.sh` & `/usr/local/etc/man.d/flow-cli.conf` (FreeBSD). Run `man flow-cli`, `man crypto_tool`, `man db_importer`, `man 5 flow-pipeline`, or `info flow-cli`.
-* **Windows (`.msi` & WinGet `.zip`):** `.msi` installs into `C:\Program Files\ETL Madness\Flow CLI\` (`bin\`, `docs\`, `share\xsd\`) and appends `bin\` to the end of `PATH` (`Part="last"`). Portable `.zip` installs into `%LOCALAPPDATA%\Microsoft\WinGet\Packages\ETLMadness.FlowCLI_...` and links `flow`, `crypto_tool`, and `db_importer` via WinGet Links without administrator privileges.
+* **Windows (`.msi` & WinGet `.zip`):** Choose the machine MSI for `C:\Program Files\ETL Madness\Flow CLI Lite\` or the user MSI for `%LOCALAPPDATA%\Programs\ETL Madness\Flow CLI Lite\`. Each appends its `bin\` to its respective machine or user `PATH`. Earlier `PATH` entries take precedence for shared command names. Portable `.zip` installs into `%LOCALAPPDATA%\Microsoft\WinGet\Packages\ETLMadness.FlowCLILite_...` and links `flow-cli`, `crypto_tool`, and `db_importer` via WinGet Links.
 
-See [packaging/README.md](packaging/README.md#installing--uninstalling-packages-by-os--format) and [packaging/winget/README.md](packaging/winget/README.md) for step-by-step installation, shell `PATH` activation, upgrade/uninstall commands, WiX setup, and code-signing configuration.
+See [packaging/README.md](packaging/README.md) and [packaging/winget/README.md](packaging/winget/README.md) for installation, shell `PATH` activation, upgrade/uninstall commands, WiX setup, and code-signing configuration.
 
 ---
 

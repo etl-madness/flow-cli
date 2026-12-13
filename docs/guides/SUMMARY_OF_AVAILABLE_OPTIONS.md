@@ -537,13 +537,15 @@ The `<kafka>` element reads a bounded message batch or publishes messages to a K
 | `operation` | Yes | `read` or `write`. |
 | `brokers` | Yes | Comma-separated `host:port` bootstrap addresses. |
 | `topic` | Yes | Kafka topic name. |
-| `group` | Read only | Consumer group name. |
-| `start_offset` | No | `earliest` (default) or `latest`. |
+| `group` | Conditional (read) | Consumer group name. Required when `commit_offsets` is `true` (default); optional when `commit_offsets="false"`. |
+| `start_offset` | No | `earliest` (default) or `latest` when no committed offset exists, it is out of range, or `group` is omitted. |
+| `commit_offsets` | No (read) | Commit consumed offsets on success. Default: `true`; set `false` to read without committing. |
 | `output_variable` | Read destination | Stores read messages as a JSON array. |
 | `input_variable` | Write source | Supplies messages from a JSON array variable. |
 | `db` | Conditional | Registered database for database read or write. |
 | `target_table` | Database read | Existing destination table. |
-| `timeout` | No | Positive Go duration. Default: `30s`. |
+| `timeout` | No | Positive Go duration bounding overall execution (expiry fails the node). Default: `30s`. |
+| `idle_timeout` | No (read) | Positive Go duration (`<= timeout`). Returns `0` messages cleanly when an active poll receives no records. |
 | `max_messages` | No | Maximum messages per execution. Default: `100`; maximum: `10,000`. |
 | `max_message_bytes` | No | Maximum accounted message size. |
 | `max_batch_bytes` | No | Maximum accounted batch size. Maximum: `64 MiB`. |
