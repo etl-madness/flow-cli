@@ -74,6 +74,7 @@ func TestMermaidGenerationIncludesKafkaNodes(t *testing.T) {
 	xmlContent := `<pipeline><flow>
 		<kafka id="publish" operation="write" brokers="localhost:9092" topic="events" input_variable="MESSAGES" />
 		<kafka id="consume" operation="read" brokers="localhost:9092" topic="events" group="flow-reader" output_variable="RECEIVED" />
+		<kafka id="peek" operation="read" brokers="localhost:9092" topic="events" commit_offsets="false" idle_timeout="2s" output_variable="PEEKED" />
 		<kafka brokers="localhost:9092" db="app_db" />
 	</flow></pipeline>`
 
@@ -84,6 +85,7 @@ func TestMermaidGenerationIncludesKafkaNodes(t *testing.T) {
 	for _, want := range []string{
 		"publish", "KAFKA WRITE", "topic: events",
 		"consume", "KAFKA READ",
+		"peek", "commit_offsets: false", "idle_timeout: 2s",
 		"KAFKA READ/WRITE", "db: app_db",
 	} {
 		if !strings.Contains(*diagram, want) {
