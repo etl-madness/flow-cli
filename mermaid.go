@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/etl-madness/flow"
+	"github.com/etl-madness/flowcore"
 )
 
 // ============================================================================

@@ -3,7 +3,7 @@ module github.com/etl-madness/flow-cli
 go 1.27
 
 require (
-	github.com/etl-madness/flow v1.5.4
+	github.com/etl-madness/flowcore v1.6.0
 	github.com/go-sql-driver/mysql v1.10.0
 	github.com/lestrrat-go/helium v0.7.0
 	github.com/lib/pq v1.12.3

@@ -20,8 +20,8 @@ import (
 	_ "github.com/sijms/go-ora/v2"
 	_ "modernc.org/sqlite"
 
-	"github.com/etl-madness/flow"
-	"github.com/etl-madness/flow/flowcrypto"
+	"github.com/etl-madness/flowcore"
+	"github.com/etl-madness/flowcore/flowcrypto"
 )
 
 func resourceSourceLabel(source string) string {

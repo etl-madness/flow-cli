@@ -19,7 +19,7 @@ import (
 
 	"encoding/json"
 
-	"github.com/etl-madness/flow"
+	"github.com/etl-madness/flowcore"
 	"github.com/traefik/yaegi/interp"
 )
 

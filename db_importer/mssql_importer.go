@@ -14,8 +14,8 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/etl-madness/flow"
-	"github.com/etl-madness/flow/flowcrypto"
+	"github.com/etl-madness/flowcore"
+	"github.com/etl-madness/flowcore/flowcrypto"
 	_ "github.com/microsoft/go-mssqldb"
 )
 

@@ -15,7 +15,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/etl-madness/flow"
+	"github.com/etl-madness/flowcore"
 	"github.com/lestrrat-go/helium"
 	"github.com/lestrrat-go/helium/xslt3"
 )
