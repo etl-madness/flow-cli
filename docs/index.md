@@ -13,20 +13,26 @@ title: Flow (go-flow) Documentation Hub
 
 ## Quick Navigation
 
-- [1. Executive Overview & Why Flow?](#1-executive-overview--why-flow)
-- [2. Architecture & Execution Lifecycle](#2-architecture--execution-lifecycle)
-- [3. Complete Documentation Directory](#3-complete-documentation-directory)
-  - [3.1 Executive Summaries & Visual Tour](#31-executive-summaries--visual-tour)
-  - [3.2 CLI, Configuration Hierarchy & Remote Sources](#32-cli-configuration-hierarchy--remote-sources)
-  - [3.3 Security: Encryption & Digital Signatures](#33-security-encryption--digital-signatures)
-  - [3.4 Databases, Bulk ETL, Key-Value & Transactions](#34-databases-bulk-etl-key-value--transactions)
-  - [3.5 Control Flow, Loops, Concurrency & Quality Gates](#35-control-flow-loops-concurrency--quality-gates)
-  - [3.6 Scripting, Templates, HTTP & Data Formats](#36-scripting-templates-http--data-formats)
-  - [3.7 Observability, Telemetry, Failure Handling & Debugging](#37-observability-telemetry-failure-handling--debugging)
-  - [3.8 Developer & Extension Guides](#38-developer--extension-guides)
-- [5. Quick Start & Sample Pipeline](#5-quick-start--sample-pipeline)
-- [6. Complete AST Component Matrix](#6-complete-ast-component-matrix)
-- [7. Ecosystem CLI Reference (`flow`, `crypto_tool`, `db_importer`)](#7-ecosystem-cli-reference-flow-crypto_tool-db_importer)
+- [Flow (`go-flow`) Documentation Hub](#flow-go-flow-documentation-hub)
+  - [Quick Navigation](#quick-navigation)
+  - [1. Executive Overview \& Why Flow?](#1-executive-overview--why-flow)
+  - [2. Architecture \& Execution Lifecycle](#2-architecture--execution-lifecycle)
+  - [3. Complete Documentation Directory](#3-complete-documentation-directory)
+    - [3.1 Executive Summaries \& Visual Tour](#31-executive-summaries--visual-tour)
+    - [3.2 CLI, Configuration Hierarchy \& Remote Sources](#32-cli-configuration-hierarchy--remote-sources)
+    - [3.3 Security: Encryption \& Digital Signatures](#33-security-encryption--digital-signatures)
+    - [3.4 Databases, Bulk ETL, Key-Value \& Transactions](#34-databases-bulk-etl-key-value--transactions)
+    - [3.5 Control Flow, Loops, Concurrency \& Quality Gates](#35-control-flow-loops-concurrency--quality-gates)
+    - [3.6 Scripting, Templates, HTTP \& Data Formats](#36-scripting-templates-http--data-formats)
+    - [3.7 Observability, Telemetry, Failure Handling \& Debugging](#37-observability-telemetry-failure-handling--debugging)
+    - [3.8 Developer, Build \& Extension Guides](#38-developer-build--extension-guides)
+  - [5. Quick Start \& Sample Pipeline](#5-quick-start--sample-pipeline)
+    - [1. Build or Run Flow](#1-build-or-run-flow)
+    - [2. Author a Declarative Pipeline (`pipeline.xml`)](#2-author-a-declarative-pipeline-pipelinexml)
+    - [3. Validate, Preflight, and Execute](#3-validate-preflight-and-execute)
+  - [6. Complete AST Component Matrix](#6-complete-ast-component-matrix)
+  - [7. Ecosystem CLI Reference (`flow`, `crypto_tool`, `db_importer`)](#7-ecosystem-cli-reference-flow-crypto_tool-db_importer)
+    - [Core Engine Flags (`flow.exe` / `flow`)](#core-engine-flags-flowexe--flow)
 
 ---
 
@@ -219,7 +225,7 @@ go build -o crypto_tool.exe ./crypto_tool
 <?xml version="1.0" encoding="UTF-8"?>
 <pipeline description="Customer Analytics Sync &amp; Executive Report"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/go-flow/main/xsd/pipeline.xsd">
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd">
 
     <variables>
         <variable name="MinSpend" type="float" value="5000.00" description="Minimum customer spend filter" />

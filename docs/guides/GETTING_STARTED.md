@@ -6,15 +6,15 @@ This guide gives the prerequisites, dependencies, build, and runtime decisions f
 
 | Product | Description | Dependency | Intended audience |
 | --- | --- | --- | --- |
-| **flow** | Shared Go package used by all Go-based Flow ecosystem products. It provides common data structures and shared Flow functionality. | Go 1.27 | Developers who build Go-based Flow products or extend the Flow ecosystem. |
+| **flowcore** | Shared Go package used by all Go-based Flow ecosystem products. It provides common data structures and shared Flow functionality. | Go 1.27 | Developers who build Go-based Flow products or extend the Flow ecosystem. |
 | **flow-cli** | This product gives a command-line interface for the Flow ecosystem. It does not include a graphical interface. It is for terminal use and script-based workflow automation. | Go 1.27 | Use this product if you prefer terminal operations. Use this product if you want to automate tasks and workflows with scripts. |
-| **go-flow** | This product gives a command-line interface for the Flow ecosystem. It includes a graphical interface and internal SQLite database storage. It develops pipelines, options, and configuration files for a Flow package. It can operate alone for local development and testing. It can also operate with the Flow API and Flow UI. | Go 1.27 | Use this product if you do not plan to implement the Flow API and Flow UI. Use this product if you need local graphical development and testing. |
+| **flow** | This product gives a command-line interface for the Flow ecosystem. It includes a graphical interface and internal SQLite database storage. It develops pipelines, options, and configuration files for a Flow package. It can operate alone for local development and testing. It can also operate with the Flow API and Flow UI. | Go 1.27 | Use this product if you do not plan to implement the Flow API and Flow UI. Use this product if you need local graphical development and testing. |
 | **flowAPI** | This product gives programmatic access to the Flow resources. | Go 1.27 | Use this product if an application must access Flow resources through an API. |
 | **FlowUI** | This product gives a graphical interface to manage Flow resources. It shows pipelines, configurations, and related resources. | .NET 10 | Use this product if you prefer a graphical interface. Use this product if you do not use a command line. |
 
 FlowUI depends on go-flowAPI. You can implement all other components separately.
 
-You can deploy only go-flowAPI when you want to develop a different user interface. You can install flow-cli or go-flow. Each command-line product can use go-flowAPI or operate independently.
+You can deploy only go-flowAPI when you want to develop a different user interface. You can install flow-cli or flow. Each command-line product can use go-flowAPI or operate independently.
 
 Windows, Linux, macOS, FreeBSD, OpenBSD, and other BSD variations support all Flow ecosystem products.
 
@@ -39,20 +39,20 @@ See [Database Schema and Table Name Overrides](https://etl-madness.github.io/flo
 
 | Object | JSON/YAML key | Build-time `-ldflags` symbol | Default | Impacted products | How it is customized |
 | --- | --- | --- | --- | --- | --- |
-| Default schema | `schema` | `github.com/etl-madness/flow.DefaultSchema` | `dbo` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Set the default prefix for all unqualified tables. Use `""` to remove the prefix. |
-| Pipeline artifacts | `pipeline_content` | `github.com/etl-madness/flow.DefaultTablePipelineContent` | `flow_pipeline_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores pipeline XML definitions. |
-| Options artifacts | `options_content` | `github.com/etl-madness/flow.DefaultTableOptionsContent` | `flow_options_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores execution-options XML. |
-| Configuration artifacts | `config_content` | `github.com/etl-madness/flow.DefaultTableConfigContent` | `flow_config_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores configuration XML profiles. |
-| Pipeline run summaries | `pipeline_runs` | `github.com/etl-madness/flow.DefaultTablePipelineRuns` | `pipeline_runs` | go-flow, go-flowAPI, FlowUI | Change the table that stores high-level pipeline run data. |
-| Pipeline events | `pipeline_events` | `github.com/etl-madness/flow.DefaultTablePipelineEvents` | `pipeline_events` | go-flow, go-flowAPI, FlowUI | Change the table that stores node events and node output. |
-| API audit events | `api_events` | `github.com/etl-madness/flow.DefaultTableAPIAuditEvents` | `flow_api_events` | go-flowAPI, FlowUI | Change the table that stores API HTTP audit records. |
-| API users | `api_users` | `github.com/etl-madness/flow.DefaultTableAPIUsers` | `flow_api_users` | go-flowAPI, FlowUI | Change the table that stores API and Basic Authentication users. |
-| API groups | `api_groups` | `github.com/etl-madness/flow.DefaultTableAPIGroups` | `flow_api_groups` | go-flowAPI, FlowUI | Change the table that stores API groups. |
-| API user memberships | `api_user_groups` | `github.com/etl-madness/flow.DefaultTableAPIUserGroups` | `flow_api_user_groups` | go-flowAPI, FlowUI | Change the table that associates API users with groups. |
-| Pipeline groups | `pipeline_groups` | `github.com/etl-madness/flow.DefaultTablePipelineGroups` | `flow_pipeline_groups` | go-flowAPI, FlowUI | Change the table that stores pipeline groups and glob patterns. |
-| Pipeline group memberships | `pipeline_group_members` | `github.com/etl-madness/flow.DefaultTablePipelineGroupMembers` | `flow_pipeline_group_members` | go-flowAPI, FlowUI | Change the table that associates pipelines with pipeline groups. |
-| Pipeline ACL rules | `pipeline_acl` | `github.com/etl-madness/flow.DefaultTablePipelineACL` | `flow_pipeline_acl` | go-flowAPI, FlowUI | Change the table that stores user and group allow rules and deny rules. |
-| API templates | _API only_ | `main.DefaultTableTemplateContent` | `flow_template_content` | go-flowAPI, FlowUI | Change the `go-flowAPI` table that stores reusable pipeline, options, and configuration templates. |
+| Default schema | `schema` | `github.com/etl-madness/flowcore.DefaultSchema` | `dbo` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Set the default prefix for all unqualified tables. Use `""` to remove the prefix. |
+| Pipeline artifacts | `pipeline_content` | `github.com/etl-madness/flowcore.DefaultTablePipelineContent` | `flow_pipeline_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores pipeline XML definitions. |
+| Options artifacts | `options_content` | `github.com/etl-madness/flowcore.DefaultTableOptionsContent` | `flow_options_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores execution-options XML. |
+| Configuration artifacts | `config_content` | `github.com/etl-madness/flowcore.DefaultTableConfigContent` | `flow_config_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores configuration XML profiles. |
+| Pipeline run summaries | `pipeline_runs` | `github.com/etl-madness/flowcore.DefaultTablePipelineRuns` | `pipeline_runs` | go-flow, go-flowAPI, FlowUI | Change the table that stores high-level pipeline run data. |
+| Pipeline events | `pipeline_events` | `github.com/etl-madness/flowcore.DefaultTablePipelineEvents` | `pipeline_events` | go-flow, go-flowAPI, FlowUI | Change the table that stores node events and node output. |
+| API audit events | `api_events` | `github.com/etl-madness/flowcore.DefaultTableAPIAuditEvents` | `flow_api_events` | go-flowAPI, FlowUI | Change the table that stores API HTTP audit records. |
+| API users | `api_users` | `github.com/etl-madness/flowcore.DefaultTableAPIUsers` | `flow_api_users` | go-flowAPI, FlowUI | Change the table that stores API and Basic Authentication users. |
+| API groups | `api_groups` | `github.com/etl-madness/flowcore.DefaultTableAPIGroups` | `flow_api_groups` | go-flowAPI, FlowUI | Change the table that stores API groups. |
+| API user memberships | `api_user_groups` | `github.com/etl-madness/flowcore.DefaultTableAPIUserGroups` | `flow_api_user_groups` | go-flowAPI, FlowUI | Change the table that associates API users with groups. |
+| Pipeline groups | `pipeline_groups` | `github.com/etl-madness/flowcore.DefaultTablePipelineGroups` | `flow_pipeline_groups` | go-flowAPI, FlowUI | Change the table that stores pipeline groups and glob patterns. |
+| Pipeline group memberships | `pipeline_group_members` | `github.com/etl-madness/flowcore.DefaultTablePipelineGroupMembers` | `flow_pipeline_group_members` | go-flowAPI, FlowUI | Change the table that associates pipelines with pipeline groups. |
+| Pipeline ACL rules | `pipeline_acl` | `github.com/etl-madness/flowcore.DefaultTablePipelineACL` | `flow_pipeline_acl` | go-flowAPI, FlowUI | Change the table that stores user and group allow rules and deny rules. |
+| API templates | _API only_ | `github.com/etl-madness/flowcore.DefaultTableTemplateContent` | `flow_template_content` | go-flowAPI, FlowUI | Change the `go-flowAPI` table that stores reusable pipeline, options, and configuration templates. |
 
 #### Generate SQL Server Creation Commands
 
@@ -60,7 +60,7 @@ Compile flow-cli with `etl` as the default schema:
 
 ```sh
 CGO_ENABLED=0 go build -trimpath \
-  -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl" \
+  -ldflags="-s -w -X github.com/etl-madness/flowcore.DefaultSchema=etl" \
   -o flow-cli .
 ```
 
@@ -82,7 +82,7 @@ Save the SQL Server creation commands to a file:
 
 ### Compile and Install with a Custom Default Schema
 
-The default database schema is `dbo`. Use the `github.com/etl-madness/flow.DefaultSchema` linker symbol to change the default database schema to `etl`. This example does not change the table names.
+The default database schema is `dbo`. Use the `github.com/etl-madness/flowcore.DefaultSchema` linker symbol to change the default database schema to `etl`. This example does not change the table names.
 
 #### Compile flow-cli
 
@@ -90,7 +90,7 @@ Run this command on Linux, macOS, FreeBSD, OpenBSD, or another supported BSD var
 
 ```sh
 CGO_ENABLED=0 go build -trimpath \
-  -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl" \
+  -ldflags="-s -w -X github.com/etl-madness/flowcore.DefaultSchema=etl" \
   -o flow-cli .
 ```
 
@@ -98,15 +98,15 @@ To compile all three flow-cli executables, run:
 
 ```sh
 CGO_ENABLED=0 go build -trimpath \
-  -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl" \
+  -ldflags="-s -w -X github.com/etl-madness/flowcore.DefaultSchema=etl" \
   -o flow-cli .
 
 CGO_ENABLED=0 go build -trimpath \
-  -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl" \
+  -ldflags="-s -w -X github.com/etl-madness/flowcore.DefaultSchema=etl" \
   -o crypto_tool ./crypto_tool
 
 CGO_ENABLED=0 go build -trimpath \
-  -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl" \
+  -ldflags="-s -w -X github.com/etl-madness/flowcore.DefaultSchema=etl" \
   -o db_importer ./db_importer
 ```
 
@@ -114,9 +114,9 @@ Run this command in Windows PowerShell:
 
 ```powershell
 $env:CGO_ENABLED = "0"
-go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl" -o flow-cli.exe .
-go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl" -o crypto_tool.exe ./crypto_tool
-go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl" -o db_importer.exe ./db_importer
+go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flowcore.DefaultSchema=etl" -o flow-cli.exe .
+go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flowcore.DefaultSchema=etl" -o crypto_tool.exe ./crypto_tool
+go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flowcore.DefaultSchema=etl" -o db_importer.exe ./db_importer
 ```
 
 #### Optional: Build an OS Package for Installation and Distribution
@@ -124,7 +124,7 @@ go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=
 Set `FLOW_EXTRA_LDFLAGS` before you build an OS package. The package build scripts pass this value to the Go linker.
 
 ```sh
-export FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl"
+export FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flowcore.DefaultSchema=etl"
 
 sh ./packaging/scripts/build-all.sh host
 ```
@@ -132,7 +132,7 @@ sh ./packaging/scripts/build-all.sh host
 To build one Linux package type, use:
 
 ```sh
-export FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl"
+export FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flowcore.DefaultSchema=etl"
 
 sh ./packaging/scripts/build-deb.sh amd64
 sh ./packaging/scripts/build-rpm.sh amd64
@@ -142,7 +142,7 @@ sh ./packaging/scripts/build-arch.sh amd64
 Use the applicable build script for macOS, FreeBSD, or OpenBSD:
 
 ```sh
-export FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl"
+export FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flowcore.DefaultSchema=etl"
 
 sh ./packaging/scripts/build-macos-pkg.sh universal
 sh ./packaging/scripts/build-freebsd-pkg.sh amd64
@@ -152,7 +152,7 @@ sh ./packaging/scripts/build-openbsd-pkg.sh amd64
 On Windows, set the environment variable before you build the packages:
 
 ```powershell
-$env:FLOW_EXTRA_LDFLAGS = "-X github.com/etl-madness/flow.DefaultSchema=etl"
+$env:FLOW_EXTRA_LDFLAGS = "-X github.com/etl-madness/flowcore.DefaultSchema=etl"
 .\packaging\scripts\Build-Packages.ps1 -Target windows -Arch amd64
 ```
 

@@ -775,7 +775,7 @@ Databases are registered in the `<databases>` block of a pipeline definition. Co
 
 ```xml
 <pipeline xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd">
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd">
 
     <databases>
         <!-- 1. PostgreSQL Data Warehouse -->

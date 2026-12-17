@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/etl-madness/flow"
+	"github.com/etl-madness/flowcore"
 )
 
 func TestRegisterDatabaseNodeTargets(t *testing.T) {
@@ -15,16 +15,16 @@ func TestRegisterDatabaseNodeTargets(t *testing.T) {
 	}
 	defer db.Close()
 	sink := NewDatabaseSink(db, "sqlite")
-	nodes := []flow.PipelineNode{
-		{Kind: flow.NodeSQL, SQL: &flow.SQLElement{ID: "query", DBName: "source"}},
-		{Kind: flow.NodeSQLBulk, SQLBulk: &flow.SQLBulkElement{ID: "bulk", DBName: "source"}},
-		{Kind: flow.NodeKV, KV: &flow.KVElement{ID: "get", DBName: "cache"}},
-		{Kind: flow.NodeKVBulk, KVBulk: &flow.KVBulkElement{ID: "copy", DBName: "cache"}},
-		{Kind: flow.NodeKafka, Kafka: &flow.KafkaElement{ID: "consume", Operation: "read", DBName: "source", TargetTable: "events"}},
-		{Kind: flow.NodeKafka, Kafka: &flow.KafkaElement{ID: "variable_write", Operation: "write"}},
-		{Kind: flow.NodeKafka},
-		{Kind: flow.NodeGroup, GroupID: "transaction", Transaction: true, DBName: "source", Children: []flow.PipelineNode{
-			{Kind: flow.NodeSQL, SQL: &flow.SQLElement{ID: "nested", DBName: "source"}},
+	nodes := []flowcore.PipelineNode{
+		{Kind: 		flowcore.NodeSQL, SQL: &flowcore.SQLElement{ID: "query", DBName: "source"}},
+		{Kind: flowcore.NodeSQLBulk, SQLBulk: &flowcore.SQLBulkElement{ID: "bulk", DBName: "source"}},
+		{Kind: flowcore.NodeKV, KV: &flowcore.KVElement{ID: "get", DBName: "cache"}},
+		{Kind: flowcore.NodeKVBulk, KVBulk: &flowcore.KVBulkElement{ID: "copy", DBName: "cache"}},
+		{Kind: flowcore.NodeKafka, Kafka: &flowcore.KafkaElement{ID: "consume", Operation: "read", DBName: "source", TargetTable: "events"}},
+		{Kind: flowcore.NodeKafka, Kafka: &flowcore.KafkaElement{ID: "variable_write", Operation: "write"}},
+		{Kind: flowcore.NodeKafka},
+		{Kind: flowcore.NodeGroup, GroupID: "transaction", Transaction: true, DBName: "source", Children: []flowcore.PipelineNode{
+			{Kind: flowcore.NodeSQL, SQL: &flowcore.SQLElement{ID: "nested", DBName: "source"}},
 		}},
 	}
 	sink.RegisterNodes(nodes)

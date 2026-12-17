@@ -64,7 +64,7 @@ Submits a compiled Spark JAR on HDFS using structured XML attributes, waits for 
 
 ```xml
 <pipeline xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd">
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd">
     <variables>
         <variable name="LIVY_URL" type="string" value="http://livy.internal:8998" />
         <variable name="RUN_DATE" type="string" value="2026-12-03" />
@@ -98,8 +98,11 @@ Submits a compiled Spark JAR on HDFS using structured XML attributes, waits for 
 Submits a PySpark script over HTTPS with SPNEGO/Kerberos keytab authentication and JSON-array `args` (useful when arguments themselves contain commas or spaces).
 
 ```xml
-<livy id="pyspark_customer_features"
-      url="https://livy.corp.local:8998"
+<pipeline xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd">
+    <flow>
+        <livy id="pyspark_customer_features"
+              url="https://livy.corp.local:8998"
       auth="spnego"
       spn="HTTP/livy.corp.local"
       keytab="/etc/security/keytabs/etl_svc.keytab"
@@ -114,6 +117,8 @@ Submits a PySpark script over HTTPS with SPNEGO/Kerberos keytab authentication a
       timeout="1h"
       job_id_var="PYSPARK_BATCH_ID"
       output_variable="PYSPARK_RESULT" />
+    </flow>
+</pipeline>
 ```
 
 ---
@@ -192,7 +197,7 @@ Submits a YARN application directly to the ResourceManager REST API (see [`docs/
 
 ```xml
 <pipeline xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd">
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd">
     <variables>
         <variable name="RUN_DATE" type="string" value="2026-12-03" />
     </variables>

@@ -264,11 +264,11 @@ func sanitizeSQLResourceTable(raw string) (string, string, error) {
 func defaultSQLResourceColumn(baseTable string) string {
 	lower := strings.ToLower(strings.TrimSpace(baseTable))
 	switch {
-	case lower == "flow_pipeline_content" || lower == strings.ToLower(flow.BaseTableName(activeTableConfig.PipelineContent)):
+	case lower == "flow_pipeline_content" || lower == strings.ToLower(flowcore.BaseTableName(activeTableConfig.PipelineContent)):
 		return "PipelineXML"
-	case lower == "flow_options_content" || lower == strings.ToLower(flow.BaseTableName(activeTableConfig.OptionsContent)):
+	case lower == "flow_options_content" || lower == strings.ToLower(flowcore.BaseTableName(activeTableConfig.OptionsContent)):
 		return "OptionsXML"
-	case lower == "flow_config_content" || lower == strings.ToLower(flow.BaseTableName(activeTableConfig.ConfigContent)):
+	case lower == "flow_config_content" || lower == strings.ToLower(flowcore.BaseTableName(activeTableConfig.ConfigContent)):
 		return "ConfigXML"
 	default:
 		return ""

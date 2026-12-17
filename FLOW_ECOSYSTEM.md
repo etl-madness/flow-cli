@@ -45,13 +45,12 @@ flowchart TD
 
 ### Summary of Projects
 
-| Project | Path | Language / Stack | Primary Role |
-| :--- | :--- | :--- | :--- |
-| **`flow`** | [`flow/`](https://github.com/etl-madness/flow) | Go (`1.26.5`) Library | Core embeddable pipeline AST parser, XSD/semantic validator, thread-isolated state [`Registry`](https://github.com/etl-madness/flow/registry.go), polyglot script & control-flow [`Executor`](https://github.com/etl-madness/flow/executor.go), and cross-database streaming ETL engine. |
-| **`go-flow`** | [`go-flow/`](https://github.com/etl-madness/go-flow) | Go (`1.26.5`) CLI & Packages | Standalone single-binary CLI engine (`flow.exe` / `go-flow.exe`), cryptographic security package ([`pkg/flowcrypto`](https://github.com/etl-madness/go-flow/blob/main/pkg/flowcrypto)), Mermaid diagram generator, XSLT 3.0 processor, and helper tools (`crypto_tool`, `db_importer`). |
-| **`go-flowAPI`** | [`go-flowAPI/`](https://github.com/etl-madness/go-flowAPI) | Go (`1.26.5`) HTTP Server | Unified REST & Server-Sent Events (SSE) API wrapping `flow` and `go-flow`. Provides multi-dialect database artifact CRUD (`pipelines`, `options`, `configs`), synchronous and live-streamed execution, cryptographic endpoints, RBAC authentication (BasicAuth & Windows/AD), OpenAPI/Swagger UI, and full API/pipeline audit telemetry. |
-| **`flowUI`** | [`flowUI/`](https://github.com/etl-madness/flowUI) | .NET 10 / Blazor Server (C#) | Rich web-based visual IDE ("Flow Builder Studio") built with Radzen Blazor. Communicates **strictly via `go-flowAPI`** (zero direct DB dependencies) to design pipelines, manage configs/options, sign/encrypt payloads, run & stream jobs, and inspect telemetry logs. |
-
+**Flow** is a fully functional implementation that takes and executes XML files, with config.xml overrides, and can be found at [github.com/etl-madness/flow](https://github.com/etl-madness/flow)
+**FlowCLI** source code can be found at [github.com/etl-madness/flow-cli](https://github.com/etl-madness/flow-cli)
+**FlowAPI** source code can be found at [github.com/etl-madness/flow-api](https://github.com/etl-madness/flow-api)
+**FlowUI** source code can be found at [github.com/etl-madness/flow-ui](https://github.com/etl-madness/flow-ui)
+**FlowCore** source code can be found at [github.com/etl-madness/flowcore](https://github.com/etl-madness/flowcore)
+**Flow Ecosystem** documentation can be found at [https://etl-madness.github.io/flow-docs/](https://etl-madness.github.io/flow-docs/)
 ---
 
 ## 2. Deep Dive by Component
@@ -190,7 +189,7 @@ sequenceDiagram
     actor User as User / Scheduler
     participant UI as flowUI (Blazor Studio)
     participant API as go-flowAPI (REST / SSE)
-    participant Crypto as flow/flowcrypto
+    participant Crypto as flowcore/flowcrypto
     participant Engine as flow (Registry & Executor)
     participant DB as Metadata & Target DBs
 

@@ -83,9 +83,9 @@ func newDefaultURIResolver() *defaultURIResolver {
 func normalizeSchemaLocation(xmlInput []byte) []byte {
 	content := string(xmlInput)
 	for _, schemaURL := range []string{
-		"https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd",
-		"https://raw.githubusercontent.com/etl-madness/flow/master/xsd/pipeline.xsd",
-		"https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd?raw=1",
+		"https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd",
+		"https://raw.githubusercontent.com/etl-madness/flowcore/master/xsd/pipeline.xsd",
+		"https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd?raw=1",
 	} {
 		content = strings.ReplaceAll(content, schemaURL, "pipeline.xsd")
 	}
@@ -95,7 +95,7 @@ func normalizeSchemaLocation(xmlInput []byte) []byte {
 func (r *defaultURIResolver) resolve(rawURI string) (io.ReadCloser, error) {
 	trimmedURI := strings.TrimSpace(rawURI)
 	if strings.HasSuffix(trimmedURI, "pipeline.xsd") || strings.Contains(trimmedURI, "/pipeline.xsd") {
-		return io.NopCloser(bytes.NewReader(normalizeXMLBytes(flow.GetSchemaXSD()))), nil
+		return io.NopCloser(bytes.NewReader(normalizeXMLBytes(flowcore.GetSchemaXSD()))), nil
 	}
 
 	if strings.HasPrefix(rawURI, "http://") || strings.HasPrefix(rawURI, "https://") {

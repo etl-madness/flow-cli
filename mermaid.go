@@ -423,7 +423,7 @@ func (g *MermaidGenerator) ProcessNode(node DiagramNode) (string, string) {
 	}
 }
 
-func applyVariableOverrides(r *flow.Registry, overrideStr string) {
+func applyVariableOverrides(r *flowcore.Registry, overrideStr string) {
 	if strings.TrimSpace(overrideStr) == "" {
 		return
 	}
