@@ -1,6 +1,6 @@
 # Release Notes
 
-## Release Notes (v1.2.0) - Flow Core `v1.6.0` Rebranding & Integration
+## Release Notes (v1.2.0) - Flow Core `v1.6.1` Rebranding & Integration
 
 ## Release Notes (v1.1.2) - XSD `http`/`https` `XMLSchema-instance` Compatibility & `flow v1.5.4` C# `.NET` Isolation
 
