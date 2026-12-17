@@ -54,7 +54,7 @@ For example, `-Version 1.1.1` creates filenames containing `1.1.1`, while `-Vers
 Set optional Go linker flags without literal outer quotes, for example:
 
 ```powershell
-$env:FLOW_EXTRA_LDFLAGS = '-X github.com/etl-madness/flow.DefaultSchema=etl'
+$env:FLOW_EXTRA_LDFLAGS = '-X github.com/etl-madness/flowcore.DefaultSchema=etl'
 ```
 
 The PowerShell builders also accept a single `-X` assignment accidentally

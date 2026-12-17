@@ -1,5 +1,5 @@
 <pipeline xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd">
+    xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd">
     <!-- Variable Overrides for Connection Strings and Settings -->
     <variables>
         <!-- MSSQL Connection Overrides -->
@@ -49,12 +49,14 @@
             message="Pipeline must be connected as dbo!">
             <on_failure>
                 <template id="log_user_connected_as" output_variable="LOG_RESULT">
-                   [FAILED] Expected connection as dbo. Found connected to database as user = {{.PRELIGHT_CHECK_2_RESULT}}
+                    [FAILED] Expected connection as dbo. Found connected to database as user =
+                    {{.PRELIGHT_CHECK_2_RESULT}}
                 </template>
             </on_failure>
         </assert>
         <template id="template_log_user_connected_as" output_variable="LOG_RESULT">
-                   [PASSED] Expected connection as dbo. Found connected to database as user = {{.PRELIGHT_CHECK_2_RESULT}}
-          </template>
+            [PASSED] Expected connection as dbo. Found connected to database as user =
+            {{.PRELIGHT_CHECK_2_RESULT}}
+        </template>
     </preflight>
 </pipeline>

@@ -8,7 +8,7 @@ Flow can return a structured record for each pipeline run and emit lifecycle eve
 
 ```go
 ctx := context.Background()
-executor := flow.NewExecutor(registry)
+executor := flowcore.NewExecutor(registry)
 
 run, err := executor.ExecuteRun(ctx, config.FlowNodes)
 if err != nil {
@@ -40,9 +40,9 @@ for _, node := range run.Nodes {
 
 The run status is one of:
 
-- `flow.RunStatusSucceeded`: every executed node completed successfully.
-- `flow.RunStatusFailed`: a node failed and the executor stopped the pipeline.
-- `flow.RunStatusCanceled`: the context was canceled or reached its deadline.
+- `flowcore.RunStatusSucceeded`: every executed node completed successfully.
+- `flowcore.RunStatusFailed`: a node failed and the executor stopped the pipeline.
+- `flowcore.RunStatusCanceled`: the context was canceled or reached its deadline.
 
 Each `NodeResult` currently has exactly one `AttemptResult`. The attempts collection is present so retry support can add future attempts without changing the result format.
 
@@ -51,7 +51,7 @@ Each `NodeResult` currently has exactly one `AttemptResult`. The attempts collec
 Call `SetEventSink` before `Execute` or `ExecuteRun` to register one destination for structured lifecycle events:
 
 ```go
-executor := flow.NewExecutor(registry)
+executor := flowcore.NewExecutor(registry)
 executor.SetEventSink(sink)
 
 run, err := executor.ExecuteRun(ctx, config.FlowNodes)
@@ -62,7 +62,7 @@ The sink receives `run.started` before node work begins and `run.finished` after
 `SetEventSink` replaces every previously registered sink. Pass `nil` to disable event emission for later runs:
 
 ```go
-executor.SetEventSink(&flow.JSONLineSink{Writer: os.Stdout})
+executor.SetEventSink(&flowcore.JSONLineSink{Writer: os.Stdout})
 _, _ = executor.ExecuteRun(ctx, config.FlowNodes)
 
 executor.SetEventSink(nil)
@@ -73,20 +73,20 @@ For more than one destination, use `SetEventSinks` rather than calling `SetEvent
 
 ```go
 executor.SetEventSinks(
-    &flow.JSONLineSink{Writer: os.Stdout},
+    &flowcore.JSONLineSink{Writer: os.Stdout},
     auditSink,
 )
 ```
 
 ### Print Failed Nodes Only
 
-This sink sends a compact message to the standard logger only when an executed node fails or is canceled:
+This sink sends a compact message to the standard logger only when an executed node fails or is canceled (status is not `flowcore.RunStatusSucceeded`):
 
 ```go
 type FailureLogSink struct{}
 
-func (FailureLogSink) Emit(_ context.Context, event flow.ExecutionEvent) error {
-    if event.Type != flow.EventNodeFinished || event.Status == flow.RunStatusSucceeded {
+func (FailureLogSink) Emit(_ context.Context, event flowcore.ExecutionEvent) error {
+    if event.Type != flowcore.EventNodeFinished || event.Status == flowcore.RunStatusSucceeded {
         return nil
     }
 
@@ -112,20 +112,20 @@ Custom sinks may be invoked by concurrent pipeline branches. Protect mutable in-
 ```go
 type MemorySink struct {
     mu     sync.Mutex
-    events []flow.ExecutionEvent
+    events []flowcore.ExecutionEvent
 }
 
-func (s *MemorySink) Emit(_ context.Context, event flow.ExecutionEvent) error {
+func (s *MemorySink) Emit(_ context.Context, event flowcore.ExecutionEvent) error {
     s.mu.Lock()
     defer s.mu.Unlock()
     s.events = append(s.events, event)
     return nil
 }
 
-func (s *MemorySink) Events() []flow.ExecutionEvent {
+func (s *MemorySink) Events() []flowcore.ExecutionEvent {
     s.mu.Lock()
     defer s.mu.Unlock()
-    return append([]flow.ExecutionEvent(nil), s.events...)
+    return append([]flowcore.ExecutionEvent(nil), s.events...)
 }
 
 sink := &MemorySink{}
@@ -137,8 +137,8 @@ if err != nil {
 }
 
 events := sink.Events()
-if events[0].Type != flow.EventRunStarted {
-    t.Fatalf("first event = %s, want %s", events[0].Type, flow.EventRunStarted)
+if events[0].Type != flowcore.EventRunStarted {
+    t.Fatalf("first event = %s, want %s", events[0].Type, flowcore.EventRunStarted)
 }
 ```
 
@@ -155,8 +155,8 @@ if err != nil {
 }
 defer logFile.Close()
 
-executor := flow.NewExecutor(registry)
-executor.SetEventSink(&flow.JSONLineSink{Writer: logFile})
+executor := flowcore.NewExecutor(registry)
+executor.SetEventSink(&flowcore.JSONLineSink{Writer: logFile})
 
 run, err := executor.ExecuteRun(ctx, config.FlowNodes)
 if err != nil {
@@ -167,25 +167,25 @@ if err != nil {
 To write events to standard output, use `os.Stdout` as the writer:
 
 ```go
-executor.SetEventSink(&flow.JSONLineSink{Writer: os.Stdout})
+executor.SetEventSink(&flowcore.JSONLineSink{Writer: os.Stdout})
 ```
 
 ## Control Event Output Format
 
 `SetEventSink` selects the component that receives events. With `JSONLineSink`, the output format is fixed: one JSON-encoded `ExecutionEvent` per line. `Writer` controls the destination, such as a file, standard output, or a network-backed writer; it does not alter the JSON field selection or indentation.
 
-To change the output format, implement `flow.EventSink` and register it with `SetEventSink`.
+To change the output format, implement `flowcore.EventSink` and register it with `SetEventSink`.
 
 ### Compact Text Output
 
-Use a custom sink to produce human-readable lines rather than JSON:
+Use a custom sink to produce human-readable lines rather than JSON. Note that `flowcore.ExecutionEvent` and `flowcore.EventSink` should be referenced from `flowcore`:
 
 ```go
 type TextSink struct {
     Writer io.Writer
 }
 
-func (s TextSink) Emit(_ context.Context, event flow.ExecutionEvent) error {
+func (s TextSink) Emit(_ context.Context, event flowcore.ExecutionEvent) error {
     _, err := fmt.Fprintf(
         s.Writer,
         "%s run=%s type=%s node=%s status=%s error=%s\n",
@@ -212,7 +212,7 @@ type PrettyJSONSink struct {
     mu     sync.Mutex
 }
 
-func (s *PrettyJSONSink) Emit(_ context.Context, event flow.ExecutionEvent) error {
+func (s *PrettyJSONSink) Emit(_ context.Context, event flowcore.ExecutionEvent) error {
     s.mu.Lock()
     defer s.mu.Unlock()
 
@@ -235,9 +235,9 @@ Map `ExecutionEvent` to an application-specific structure when downstream system
 type AuditEvent struct {
     Time   time.Time      `json:"time"`
     RunID  string         `json:"run_id"`
-    Event  flow.EventType `json:"event"`
+    Event  flowcore.EventType `json:"event"`
     NodeID string         `json:"node_id,omitempty"`
-    Status flow.RunStatus `json:"status,omitempty"`
+    Status flowcore.RunStatus `json:"status,omitempty"`
     Error  string         `json:"error,omitempty"`
 }
 
@@ -246,7 +246,7 @@ type AuditSink struct {
     mu     sync.Mutex
 }
 
-func (s *AuditSink) Emit(_ context.Context, event flow.ExecutionEvent) error {
+func (s *AuditSink) Emit(_ context.Context, event flowcore.ExecutionEvent) error {
     audit := AuditEvent{
         Time:   event.OccurredAt,
         RunID:  event.RunID,
@@ -268,7 +268,7 @@ Use `SetEventSinks` to retain the built-in JSON Lines output while emitting a se
 
 ```go
 executor.SetEventSinks(
-    &flow.JSONLineSink{Writer: jsonLogFile},
+    &flowcore.JSONLineSink{Writer: jsonLogFile},
     TextSink{Writer: os.Stdout},
 )
 ```
@@ -309,7 +309,7 @@ Register more than one destination with `SetEventSinks`:
 
 ```go
 executor.SetEventSinks(
-    &flow.JSONLineSink{Writer: os.Stdout},
+    &flowcore.JSONLineSink{Writer: os.Stdout},
     auditSink,
 )
 ```
@@ -323,11 +323,11 @@ Implement `EventSink` to forward events to a logging, tracing, or metrics system
 ```go
 type MetricsSink struct {
     mu      sync.Mutex
-    finished map[flow.RunStatus]int64
+    finished map[flowcore.RunStatus]int64
 }
 
-func (s *MetricsSink) Emit(_ context.Context, event flow.ExecutionEvent) error {
-    if event.Type != flow.EventNodeFinished {
+func (s *MetricsSink) Emit(_ context.Context, event flowcore.ExecutionEvent) error {
+    if event.Type != flowcore.EventNodeFinished {
         return nil
     }
 

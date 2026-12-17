@@ -19,7 +19,7 @@ import (
 
 	"encoding/json"
 
-	"github.com/etl-madness/flow"
+	"github.com/etl-madness/flowcore"
 	"github.com/traefik/yaegi/interp"
 )
 
@@ -60,12 +60,12 @@ func loadProductMetadata() productMetadata {
 var (
 	// Active database schema and table configuration (defaults from github.com/etl-madness/flow,
 	// overridable at build time via -ldflags or at runtime via -tables-config / FLOW_TABLES_CONFIG).
-	activeTableConfig = flow.DefaultTableConfig()
+	activeTableConfig = flowcore.DefaultTableConfig()
 	pipeline_events   = activeTableConfig.Qualify(activeTableConfig.PipelineEvents)
 	pipeline_runs     = activeTableConfig.Qualify(activeTableConfig.PipelineRuns)
 )
 
-func applyFlowTableConfig(cfg flow.TableConfig) error {
+func applyFlowTableConfig(cfg flowcore.TableConfig) error {
 	if err := cfg.Validate(); err != nil {
 		return err
 	}
@@ -97,7 +97,7 @@ func runtimeIdentity() (string, string) {
 	return userName, hostname
 }
 
-func configureExecutorOptionsPath(executor *flow.Executor, source string) {
+func configureExecutorOptionsPath(executor *flowcore.Executor, source string) {
 	if executor == nil || strings.TrimSpace(source) == "" {
 		return
 	}
@@ -150,7 +150,7 @@ func resolveSecureKeyWithFile(cliKey, keyFilePath string) string {
 }
 
 func outputSystemError(msg string) {
-	outputJSON(&[]flow.ScriptResult{{
+	outputJSON(&[]flowcore.ScriptResult{{
 		ScriptID:      "system",
 		ReturnCode:    1,
 		ResultsString: msg,
@@ -275,7 +275,7 @@ func runCLI() int {
 		tablesConfigPath = strings.TrimSpace(os.Getenv("FLOW_TABLES_CONFIG"))
 	}
 	if tablesConfigPath != "" {
-		tblCfg, err := flow.LoadTableConfigFile(tablesConfigPath)
+		tblCfg, err := flowcore.LoadTableConfigFile(tablesConfigPath)
 		if err != nil {
 			log.Printf("Error loading -tables-config %q: %v", tablesConfigPath, err) // #nosec G706 -- %q escapes control characters and newlines
 			return 1
@@ -353,7 +353,7 @@ func runCLI() int {
 
 	// 1. Optional XSD Validation Pass (runs xmllint if -xsd flag is provided)
 	if *xsdPath != "" {
-		if err := flow.ValidateXSD(*filePath, *xsdPath); err != nil {
+		if err := flowcore.ValidateXSD(*filePath, *xsdPath); err != nil {
 			outputSystemError(err.Error())
 			return 1
 		}
@@ -395,7 +395,7 @@ func runCLI() int {
 		return 0
 	}
 
-	cfg, err := flow.ParseXMLConfig(fileBytes)
+	cfg, err := flowcore.ParseXMLConfig(fileBytes)
 	if err != nil {
 		outputSystemError(fmt.Sprintf("XML parsing error in script file: %v", err))
 		return 1
@@ -418,7 +418,7 @@ func runCLI() int {
 			log.Printf("Config digital signature verified: %s via %s (signer: %s)", cfgVerRes.Format, cfgVerRes.Algorithm, cfgVerRes.SignerInfo)
 		}
 
-		overrideCfg, err := flow.ParseXMLConfig(configBytes)
+		overrideCfg, err := flowcore.ParseXMLConfig(configBytes)
 		if err != nil {
 			outputSystemError(fmt.Sprintf("XML parsing error in config file: %v", err))
 			return 1
@@ -431,13 +431,13 @@ func runCLI() int {
 	}
 
 	// 3. Semantic AST Validation Pass
-	if err := flow.ValidateAST(preflightNodes, flowNodes, dbConfigs); err != nil {
+	if err := flowcore.ValidateAST(preflightNodes, flowNodes, dbConfigs); err != nil {
 		outputSystemError(err.Error())
 		return 1
 	}
 
 	if *validateOnly {
-		outputJSON(&[]flow.ScriptResult{{
+		outputJSON(&[]flowcore.ScriptResult{{
 			ScriptID:      "system",
 			ReturnCode:    0,
 			ResultsString: "XML pipeline schema (XSD) and AST structure are valid.",
@@ -454,7 +454,7 @@ func runCLI() int {
 	// 4. Initialize State and Execute Pipeline
 	start := time.Now().UTC()
 	fmt.Println("Pipeline Start Time:", start.Format("2006-01-02 15:04:05.000 UTC"))
-	registry := flow.NewRegistry()
+	registry := flowcore.NewRegistry()
 
 	if err := registry.InitVariables(varConfigs); err != nil {
 		outputSystemError(err.Error())
@@ -476,7 +476,7 @@ func runCLI() int {
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
 	defer signal.Stop(sigChan)
 
-	executor := flow.NewExecutor(registry)
+	executor := flowcore.NewExecutor(registry)
 	configureExecutorOptionsPath(executor, resourceSourceLabel(*optionsPath))
 	executor.SetVerbose(*debug)
 	executor.SetGoPath(*goPath)
@@ -487,13 +487,13 @@ func runCLI() int {
 	// =========================================================================
 	// DYNAMIC EVENT SINK ASSEMBLY & DATABASE CONNECTION
 	// =========================================================================
-	var sinks []flow.EventSink
+	var sinks []flowcore.EventSink
 	var logDB *sql.DB
 	var driverType string
 	var dbSink *DatabaseSink
 
 	// Search dbConfigs in reverse order so -config database overrides take precedence
-	var selectedLogDBCfg *flow.DatabaseConfig
+	var selectedLogDBCfg *flowcore.DatabaseConfig
 	for i := len(dbConfigs) - 1; i >= 0; i-- {
 		if dbConfigs[i].Name == "log_db" {
 			selectedLogDBCfg = &dbConfigs[i]
@@ -626,7 +626,7 @@ func runCLI() int {
 	}()
 
 	if strings.ToLower(*format) == "stream" {
-		var results flow.RunResult
+		var results flowcore.RunResult
 		var execErr error
 		if dbSink != nil && dbSink.LogNodeOutput() {
 			scriptResults, err := executor.Execute(ctx, nodes)
@@ -641,23 +641,23 @@ func runCLI() int {
 			runID, statusStr, errClassStr, errMsgStr := dbSink.RunDetails()
 			if statusStr == "" {
 				if execErr != nil {
-					statusStr = string(flow.RunStatusFailed)
+					statusStr = string(flowcore.RunStatusFailed)
 				} else {
-					statusStr = string(flow.RunStatusSucceeded)
+					statusStr = string(flowcore.RunStatusSucceeded)
 				}
 			}
 			userName, hostname := runtimeIdentity()
-			results = flow.RunResult{
+			results = flowcore.RunResult{
 				RunID:        runID,
-				Status:       flow.RunStatus(statusStr),
+				Status:       flowcore.RunStatus(statusStr),
 				StartedAt:    start,
 				FinishedAt:   time.Now().UTC(),
 				UserName:     userName,
 				Hostname:     hostname,
 				OptionsPath:  resourceSourceLabel(*optionsPath),
-				ErrorClass:   flow.ErrorClass(errClassStr),
+				ErrorClass:   flowcore.ErrorClass(errClassStr),
 				ErrorMessage: errMsgStr,
-				Nodes:        make([]flow.NodeResult, len(nodes)),
+				Nodes:        make([]flowcore.NodeResult, len(nodes)),
 			}
 		} else {
 			results, execErr = executor.ExecuteRun(ctx, nodes)
@@ -771,7 +771,7 @@ func runCLI() int {
 
 // resolveConnectionString expands {{variable_name}} templates using XML variables and CLI overrides
 // resolveConnectionString expands {{variable_name}} templates using merged variables
-func resolveConnectionString(dsn string, varConfigs []flow.VariableConfig, varOverrides string) string {
+func resolveConnectionString(dsn string, varConfigs []flowcore.VariableConfig, varOverrides string) string {
 	// Build a map of variable key -> value with correct precedence:
 	// 1. Base XML variables (scripts.xml)
 	// 2. Override XML variables (-config)

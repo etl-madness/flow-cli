@@ -10,7 +10,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/etl-madness/flow/flowcrypto"
+	"github.com/etl-madness/flowcore/flowcrypto"
 )
 
 //go:embed product_version.json

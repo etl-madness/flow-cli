@@ -1,5 +1,5 @@
 
-# Flow CLI: Modern, Lightweight ETL & Workflow Orchestration Engine (v1.0.0)
+# Flow CLI: Modern, Lightweight ETL & Workflow Orchestration Engine (v1.2.0)
 
 **flow-cli** is the terminal-only command-line member of the Flow Ecosystem. It is a single-binary, high-performance ETL execution engine and workflow orchestrator built in Go. It combines declarative XML pipelines, native cross-database execution, automated compliance telemetry, and cryptographic security (AES-256-GCM encryption and multi-standard digital signatures).
 

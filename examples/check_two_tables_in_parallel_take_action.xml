@@ -1,5 +1,5 @@
 <pipeline xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd">
+    xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd">
     <variables>
         <variable name="Database1ConnStr" type="string"
             value="sqlserver://EXAMPLE:1433?database=AdventureWorks2020&amp;integrated+security=true&amp;trustServerCertificate=true" />
@@ -18,14 +18,14 @@
                 description="Fetch max export time from the source database"><![CDATA[
                 SELECT ISNULL(MAX(ExportTime), '1900-01-01') AS SOURCE_MAX_DATE
                                                                 FROM {{TABLE}};
-            ]]>            
+            ]]>
             </sql>
             <sql db="target_db" output_variable="TARGET_MAX_DATE" id="is_target_data_uptodate"
                 description="Fetch max export time from the target database">
                 <![CDATA[
                 SELECT ISNULL(MAX(ExportTime), '1900-01-01') AS TARGET_MAX_DATE
                                                                 FROM {{TABLE}};
-            ]]>            
+            ]]>
             </sql>
         </parallel>
         <script language="go" output_variable="NEEDS_ACTION" id="compare_dates"><![CDATA[
@@ -52,10 +52,12 @@
         <if id="check_needs_action" input_variable="NEEDS_ACTION" equals="true">
             <then>
                 <sql id="truncate_target_table" db="target_db"
-                    description="Truncate the target table before starting the copy"><![CDATA[TRUNCATE TABLE {{TABLE}};]]></sql>
+                    description="Truncate the target table before starting the copy"><![CDATA[TRUNCATE TABLE {{TABLE}};]]>
+                </sql>
                 <sql_bulk db="source_db" target_db="target_db" target_table="{{TABLE}}"
                     tablock="true" batch_size="50000" id="StreamETL_to_target"
-                    description="Bulk copy data from source to target database"><![CDATA[SELECT * FROM {{TABLE}};]]></sql_bulk>
+                    description="Bulk copy data from source to target database"><![CDATA[SELECT * FROM {{TABLE}};]]>
+                </sql_bulk>
             </then>
             <else>
                 <script language="go" id="NO_ACTION_REQUIRED"><![CDATA[

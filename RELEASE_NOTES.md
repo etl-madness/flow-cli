@@ -1,5 +1,7 @@
 # Release Notes
 
+## Release Notes (v1.2.0) - Flow Core `v1.6.1` Rebranding & Integration
+
 ## Release Notes (v1.1.2) - XSD `http`/`https` `XMLSchema-instance` Compatibility & `flow v1.5.4` C# `.NET` Isolation
 
 ### Overview
@@ -108,8 +110,8 @@ Version `1.2.4` upgrades `go-flow` (CLI, Visual Builder, and `db_importer`) to *
 
 1. **Configurable Database Schema & Table Names (`main.go`, `formating.go`, `resource_loader.go`, `builder/telemetry.go`, `db_importer/mssql_importer.go`)**:
    - Added `-tables-config <path>` CLI flag and `FLOW_TABLES_CONFIG` environment variable support across `go-flow` and `db_importer` to override the database schema and/or any shared artifact (`pipeline_content`, `options_content`, `config_content`) and telemetry (`pipeline_runs`, `pipeline_events`) table names using a JSON or YAML mapping file.
-   - Added build-time override support via Go linker flags (`-ldflags="-X github.com/etl-madness/flow.DefaultSchema=..."`) across `go-flow`, `builder`, and `db_importer` without editing source files.
-   - Replaced hardcoded `dbo.` table prefixes in `main.go`, `formating.go`, `builder/telemetry.go`, and `db_importer/mssql_importer.go` with dialect-aware `flow.TableConfig` resolution, and updated `defaultSQLResourceColumn` in `resource_loader.go` to recognize custom-named artifact tables.
+   - Added build-time override support via Go linker flags (`-ldflags="-X github.com/etl-madness/flowcore.DefaultSchema=..."`) across `flow`, `builder`, and `db_importer` without editing source files.
+   - Replaced hardcoded `dbo.` table prefixes in `main.go`, `formating.go`, `builder/telemetry.go`, and `db_importer/mssql_importer.go` with dialect-aware `flowcore.TableConfig` resolution, and updated `defaultSQLResourceColumn` in `resource_loader.go` to recognize custom-named artifact tables.
 
 2. **Dynamic DDL Generation (`-print-ddl <dialect>`)**:
    - Added `-print-ddl <dialect>` (`sqlserver`, `postgres`, `mysql`, `sqlite`, `oracle`) to `go-flow` to render ready-to-run `CREATE SCHEMA` / `CREATE TABLE` / `CREATE INDEX` SQL matching the active build-time or `-tables-config` schema and table names.
@@ -127,7 +129,7 @@ Version `1.2.4` upgrades `go-flow` (CLI, Visual Builder, and `db_importer`) to *
 
 ### Overview
 
-Version `1.2.2` hardens database-backed `sql://` and `db://` resource loading against SQL injection, introduces native cross-platform OS packaging and system manuals, consolidates cryptographic verification onto `flow/flowcrypto`, and expands automated test coverage across the repository:
+Version `1.2.2` hardens database-backed `sql://` and `db://` resource loading against SQL injection, introduces native cross-platform OS packaging and system manuals, consolidates cryptographic verification onto `flowcore/flowcrypto`, and expands automated test coverage across the repository:
 
 1. **Parameterized SQL Resource URI Lookups (`resource_loader.go` — Security Hardening)**:
    - Replaced raw `#<SQL_QUERY>` execution in `loadFromDatabase` with structured URL-query-style lookup fragments matching `go-flowAPI v1.3.2`:
@@ -142,8 +144,8 @@ Version `1.2.2` hardens database-backed `sql://` and `db://` resource loading ag
    - Added packaging build scripts, manifests, and installation instructions across Debian/Ubuntu (`.deb`), RHEL/Fedora/SUSE (`.rpm`), Arch Linux (`.pkg.tar.zst`), macOS (`.pkg`), FreeBSD (`.pkg`), and Windows (`.msi`, `.zip`, and WinGet manifests).
    - Added Unix `man` pages (`flow(1)`, `crypto_tool(1)`, `db_importer(1)`, `flow-pipeline(5)`) and GNU Texinfo documentation (`flow.texi` / `flow.info`).
 
-3. **`flow/flowcrypto` Consolidation**:
-   - Removed the legacy in-tree `pkg/flowcrypto` duplicate in favor of the canonical `github.com/etl-madness/flow/flowcrypto` package across `flow`, `crypto_tool`, `db_importer`, and tests.
+3. **`flowcore/flowcrypto` Consolidation**:
+   - Removed the legacy in-tree `pkg/flowcrypto` duplicate in favor of the canonical `github.com/etl-madness/flowcore/flowcrypto` package across `flow`, `crypto_tool`, `db_importer`, and tests.
 
 4. **Builder, Documentation & Test Coverage Enhancements**:
    - Added Mermaid diagram sanitization (`docs/sanitize_mermaid.js`), sticky `<group>` canvas UX improvements, and redacted credential hygiene across offline documentation bundles.
@@ -188,7 +190,7 @@ Version 1.1.26 introduces opt-in database logging for per-node execution output 
   - Added `"node_output"` to `knownEventCols` and automatic column presence detection (`hasNodeOutputCol`) in `DatabaseSink.detectColumns`.
   - Gracefully skips updates without error if `pipeline_events` does not include the `node_output` column.
 - **`node.finished` Matching & Multi-Dialect Updates**:
-  - Tracks emitted `node.finished` events during pipeline execution and correlates them with `[]flow.ScriptResult` via `matchNodeOutputs` (matching by `ScriptID` against `NodeID`, `NodePath`, and leaf path segment, with positional fallback).
+  - Tracks emitted `node.finished` events during pipeline execution and correlates them with `[]flowcore.ScriptResult` via `matchNodeOutputs` (matching by `ScriptID` against `NodeID`, `NodePath`, and leaf path segment, with positional fallback).
   - Generates dialect-specific parameterized `UPDATE` statements via `buildUpdateNodeFinishedOutputQuery` for PostgreSQL (`$1..$4`), SQL Server (`@p1..@p4` with `dbo.` prefix), Oracle (`:1..:4`), and MySQL/SQLite (`?`).
 - **Sensitive Value Redaction & Safety Truncation**:
   - Added `redactNodeOutput` (`(?i)(password|pwd|token|secret|authorization)\s*([=:])\s*([^\s,;]+)`) to scrub secrets before writing `node_output` to the database.
@@ -628,9 +630,9 @@ This release introduces an adjustable, resizable Live XML Preview panel in the F
 ### 2. XSLT 3.0 Processing & Embedded Schema Resolution
 
 - **Embedded Schema Interception (`pipeline.xsd`):**
-  - Resolved transformation error (`nested-schema load denied by default-deny policy: no HTTPClient or URIResolver configured`) when processing XML pipelines containing `xsi:noNamespaceSchemaLocation` or `xsi:schemaLocation` pointing to `https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd`.
+  - Resolved transformation error (`nested-schema load denied by default-deny policy: no HTTPClient or URIResolver configured`) when processing XML pipelines containing `xsi:noNamespaceSchemaLocation` or `xsi:schemaLocation` pointing to `https://raw.githubusercontent.com/etl-madness/flowcore/main/xsd/pipeline.xsd`.
   - Configured custom `defaultURIResolver` conforming to both `xslt3.URIResolver` and `xpath3.URIResolver`.
-  - Automatically intercepts references to `pipeline.xsd` and resolves them immediately in-memory via `flow.GetSchemaXSD()`, providing zero-latency, offline documentation generation (`-xslt`).
+  - Automatically intercepts references to `pipeline.xsd` and resolves them immediately in-memory via `flowcore.GetSchemaXSD()`, providing zero-latency, offline documentation generation (`-xslt`).
 
 - **Remote & Local URI Fallback:**
   - Safely falls back to remote HTTP/HTTPS queries via a configured HTTP client with timeout.
